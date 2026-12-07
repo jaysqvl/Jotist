@@ -11,12 +11,14 @@ const { test } = require('node:test');
 const rollupRequire = createRequire(require.resolve('@rollup/plugin-node-resolve'));
 const merge = rollupRequire('deepmerge');
 
-test('the linter matcher bounds globstar preprocessing and retains ordinary matching', () => {
+test('the linter matcher rejects excess globstar expansion and retains ordinary matching', () => {
   const eslintRequire = createRequire(require.resolve('eslint'));
   const { Minimatch, minimatch } = eslintRequire('minimatch');
   const pattern = Array(30).fill('**/../a/b').join('/');
-  const bounded = new Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 });
-  assert.equal(bounded.set.length, 64);
+  assert.throws(
+    () => new Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 }),
+    { name: 'RangeError', message: /too many patterns/ },
+  );
   assert.equal(minimatch('src/settings/Models.tsx', '**/*.{ts,tsx}'), true);
   assert.equal(minimatch('src/settings/Models.tsx', '**/*.js'), false);
 });
