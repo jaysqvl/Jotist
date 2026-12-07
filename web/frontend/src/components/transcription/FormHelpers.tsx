@@ -26,7 +26,7 @@ export const inputClassName = `
   h-11 bg-[var(--bg-main)] border border-[var(--border-subtle)] rounded-xl
   text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]
   focus:border-[var(--brand-solid)] focus:ring-2 focus:ring-[var(--brand-solid)]/20
-  transition-all duration-200
+  transition-all duration-200 motion-reduce:transition-none
   [color-scheme:light] dark:[color-scheme:dark]
 `;
 
