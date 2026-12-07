@@ -21,7 +21,7 @@ manually deleting a copied lockfile does not establish that an upgrade works.
 | Pyannote | Standard speaker diarization | pyannote.audio 4.0.7 |
 | SUPlime | Optional research diarization | SUPlime 0.2, pyannote.audio 4.0.7 |
 | DiariZen | Optional research diarization | Bundled DiariZen and its custom pyannote.audio |
-| Model downloads | File prefetch only, no inference | Hugging Face Hub 1.31, filelock 4.2.7, tqdm 4.70.1; no Torch |
+| Model downloads | File prefetch only, no inference | Hugging Face Hub 1.31, filelock 4.3.0, tqdm 4.70.1; no Torch |
 
 All seven inference environments pin PyTorch 2.14.0, TorchAudio 2.11.0, TorchCodec 0.16.0
 and Hugging Face Hub 1.31.0. TorchAudio 2.11 uses PyTorch's stable ABI and supports
