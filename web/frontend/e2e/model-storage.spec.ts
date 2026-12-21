@@ -271,6 +271,8 @@ test('model storage and removal remain readable in dark mode', async ({ page }, 
     const state = await setup(page);
     await page.getByRole('button', { name: 'Toggle theme', exact: true }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.getByLabel('Model retention days')).toHaveCSS('transition-property', 'none');
+    await expect(page.getByLabel('Filter downloaded models')).toHaveCSS('transition-property', 'none');
     await noOverflow(page);
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('model-storage-dark.png'), fullPage: true });

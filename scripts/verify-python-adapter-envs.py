@@ -65,7 +65,7 @@ ADAPTERS: tuple[AdapterSpec, ...] = (
         pyproject=ROOT / "internal/transcription/adapters/py/model_downloads/pyproject.toml",
         import_code="import sys, huggingface_hub, tqdm; assert 'torch' not in sys.modules",
         requires_python=">=3.11,<3.13",
-        package_pins=(PackagePin("huggingface-hub", version="1.31.0"), PackagePin("filelock", version="4.2.7"), PackagePin("tqdm", version="4.70.1")),
+        package_pins=(PackagePin("huggingface-hub", version="1.31.0"), PackagePin("filelock", version="4.3.0"), PackagePin("tqdm", version="4.70.1")),
         caller_scripts=("download.py",),
         torch_companions=(),
         audio_import_check=False,
