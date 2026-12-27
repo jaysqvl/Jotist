@@ -26,7 +26,7 @@ This is Jay Esquivel's independently maintained continuation of [Scriberr](https
 - Inspect execution stages and recover supported interrupted work using the available recovery controls.
 - Resume browser and CLI uploads with chunk checksums and configured capacity limits.
 - Read transcripts alongside audio playback, edit speaker labels, add notes, and create summaries or chat with your recordings.
-- Use the API, folder-watching CLI, or install the web interface as a PWA.
+- Transcribe from another machine with the CLI, let it watch a folder, use the API, or install the web interface as a PWA.
 
 Local transcription processes audio on your server. Optional cloud transcription sends audio to the selected provider; optional summaries and chat send content to the configured LLM provider. Model files and runtime dependencies may require downloads. Model support and hardware requirements vary: see the in-app catalog and [model comparison notes](docs/model-comparison.md).
 
@@ -526,7 +526,7 @@ The next run downloads missing model files again, using the same saved profile. 
 
 Download a platform archive from [Jotist Releases](https://github.com/jaysqvl/Jotist/releases), extract it, and run the server as `./jotist-server` from its directory. Keep the included `bin/cli` directory beside the server so Settings can serve CLI downloads. Model execution needs Python 3.11 or newer (3.12 for DiariZen), uv, FFmpeg, and the selected accelerator/runtime dependencies. Python 3.10 model runtimes are no longer supported; managed Pyannote pins are migrated to 3.12 before synchronization. Docker includes Python 3.12 and the common system dependencies.
 
-The CLI uses **`jotist`**. Install or update it from the Jotist application's **Settings → CLI** page. It uses `~/.jotist.yaml`, `JOTIST_*` environment variables, and the `jotist-watcher` service. See [CLI controls](docs/cli-controls.md) for commands and configuration. Existing installations should follow the [migration guide](docs/jotist-migration.md) before switching to the Jotist defaults.
+The CLI uses **`jotist`**. Install or update it on macOS, Linux or Windows from the Jotist application's **Settings → CLI** page. `jotist transcribe FILE` uploads a recording, transcribes it on the server and prints the transcript; the **CLI** tab on the home page lists what the CLI sent. The CLI uses `~/.jotist.yaml`, `JOTIST_*` environment variables, and the `jotist-watcher` service. See [CLI controls](docs/cli-controls.md) for commands and configuration. Existing installations should follow the [migration guide](docs/jotist-migration.md) before switching to the Jotist defaults.
 
 ## API
 

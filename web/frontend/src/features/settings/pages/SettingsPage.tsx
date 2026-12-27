@@ -132,11 +132,11 @@ export function Settings() {
             </TabsTrigger>
             <TabsTrigger
               value="cli"
-              aria-label="CLI Watcher"
+              aria-label="CLI"
               className="flex items-center justify-center gap-2 h-11 shrink-0 px-3 py-2 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <Terminal className="h-4 w-4" />
-              <span className="inline">CLI Watcher</span>
+              <span className="inline">CLI</span>
             </TabsTrigger>
           </TabsList>
 
@@ -214,7 +214,7 @@ export function Settings() {
             />
           </TabsContent>
 
-          {/* CLI Watcher Tab */}
+          {/* CLI Tab */}
           <TabsContent value="cli" className="space-y-6">
             <CLISettingsTab />
           </TabsContent>

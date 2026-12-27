@@ -35,6 +35,7 @@ type TranscriptionJob struct {
 
 	// Relationships
 	MultiTrackFiles []MultiTrackFile `json:"multi_track_files,omitempty" gorm:"foreignKey:TranscriptionJobID"`
+	CLIActivity     []CLIActivity    `json:"cli_activity,omitempty" gorm:"foreignKey:TranscriptionJobID" doc:"Computers whose CLI worked on the recording, latest request first. Only the list of recordings includes them."`
 }
 
 // JobStatus represents the status of a transcription job

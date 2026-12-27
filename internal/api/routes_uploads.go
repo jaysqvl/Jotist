@@ -61,7 +61,7 @@ func registerUploadRoutes(transcription routeGroup, handler *Handler) {
 	uploadRoutes.route(http.MethodPost, "/uploads", handler.CreateUploadSession, huma.Operation{
 		OperationID: "create-upload-session",
 		Summary:     "Create an upload session",
-		Description: "Start a resumable upload with a kind and a list of files. Save the returned upload token for chunk, completion and cancellation requests.\nAudio, quick and submit uploads require one audio file. Video requires one video file. Multitrack requires one aup file and at least one track.",
+		Description: "Start a resumable upload with a kind and a list of files. Save the returned upload token for chunk, completion and cancellation requests.\nAudio, quick and submit uploads require one audio file. Video requires one video file. Multitrack requires one aup file and at least one track.\nA submit upload is transcribed as soon as it completes, with the saved profile in profile_id or with parameters.",
 		Tags:        []string{"uploads"},
 		RequestBody: requestBody("application/json", schemaOf[createUploadSessionRequest](spec), true, "Upload kind, files and optional run settings"),
 		Responses: map[string]*huma.Response{

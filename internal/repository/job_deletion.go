@@ -41,6 +41,7 @@ func (r *jobRepository) DeleteWithAssociations(ctx context.Context, jobID string
 			{&models.TranscriptionQueueItem{}, "transcription_job_id"},
 			{&models.TranscriptionJobExecution{}, "transcription_job_id"},
 			{&models.MultiTrackFile{}, "transcription_job_id"},
+			{&models.CLIActivity{}, "transcription_job_id"},
 		} {
 			if err := tx.Where(child.key+" = ?", jobID).Delete(child.model).Error; err != nil {
 				return fmt.Errorf("delete recording association %T: %w", child.model, err)

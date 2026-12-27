@@ -22,12 +22,23 @@ func NewAuthService(jwtSecret string) *AuthService {
 	}
 }
 
+const (
+	webTokenLifetime = 24 * time.Hour
+	cliTokenLifetime = 365 * 24 * time.Hour
+)
+
 // Claims represents JWT claims
 type Claims struct {
 	UserID       uint   `json:"user_id"`
 	Username     string `json:"username"`
 	TokenVersion uint64 `json:"token_version"`
 	jwt.RegisteredClaims
+}
+
+// IssuedToCLI reports whether the token came from CLI login, the only flow whose
+// tokens outlive a web session.
+func (c *Claims) IssuedToCLI() bool {
+	return c.IssuedAt != nil && c.ExpiresAt != nil && c.ExpiresAt.Sub(c.IssuedAt.Time) > cliTokenLifetime/2
 }
 
 // GenerateToken generates a JWT token for a user
@@ -37,7 +48,7 @@ func (as *AuthService) GenerateToken(user *models.User) (string, error) {
 		Username:     user.Username,
 		TokenVersion: user.TokenVersion,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(webTokenLifetime)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}
@@ -46,14 +57,14 @@ func (as *AuthService) GenerateToken(user *models.User) (string, error) {
 	return token.SignedString(as.jwtSecret)
 }
 
-// GenerateLongLivedToken generates a JWT token for a user that expires in 1 year
+// GenerateLongLivedToken generates a CLI login token for a user that expires in 1 year
 func (as *AuthService) GenerateLongLivedToken(user *models.User) (string, error) {
 	claims := &Claims{
 		UserID:       user.ID,
 		Username:     user.Username,
 		TokenVersion: user.TokenVersion,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(365 * 24 * time.Hour)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(cliTokenLifetime)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}

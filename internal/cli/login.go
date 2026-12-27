@@ -23,7 +23,8 @@ import (
 var loginCmd = &cobra.Command{
 	Use:   "login",
 	Short: "Authenticate with the Jotist server",
-	Run:   runLogin,
+	Args:  cobra.NoArgs,
+	RunE:  runLogin,
 }
 
 var serverURL string
@@ -44,14 +45,17 @@ type cliTokenResponse struct {
 
 func init() {
 	rootCmd.AddCommand(loginCmd)
-	loginCmd.Flags().StringVarP(&serverURL, "server", "s", "http://localhost:8080", "Jotist server URL")
+	loginCmd.Flags().StringVarP(&serverURL, "server", "s", "http://localhost:8080", "Jotist server URL; a saved server is used when this is omitted")
 }
 
-func runLogin(cmd *cobra.Command, args []string) {
+func runLogin(cmd *cobra.Command, args []string) error {
+	if saved := GetConfig().ServerURL; saved != "" && !cmd.Flags().Changed("server") {
+		serverURL = saved
+	}
+
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		fmt.Printf("Failed to start local callback server: %v\n", err)
-		return
+		return fmt.Errorf("start local callback server: %w", err)
 	}
 	defer listener.Close()
 	port := listener.Addr().(*net.TCPAddr).Port
@@ -59,15 +63,13 @@ func runLogin(cmd *cobra.Command, args []string) {
 
 	verifier, challenge, err := newPKCEPair()
 	if err != nil {
-		fmt.Printf("Failed to secure CLI login: %v\n", err)
-		return
+		return fmt.Errorf("secure CLI login: %w", err)
 	}
 
-	client := &http.Client{Timeout: 15 * time.Second}
-	startResponse, err := startCLILogin(client, serverURL, callbackURL, challenge)
+	client := &http.Client{Timeout: 15 * time.Second, CheckRedirect: checkRedirect}
+	startResponse, err := startCLILogin(client, serverURL, callbackURL, challenge, GetConfig().deviceLabel())
 	if err != nil {
-		fmt.Printf("Failed to start CLI login: %v\n", err)
-		return
+		return fmt.Errorf("start CLI login on %s: %w", serverURL, err)
 	}
 
 	callbackChan := make(chan cliAuthorizationCallback, 1)
@@ -108,20 +110,19 @@ func runLogin(cmd *cobra.Command, args []string) {
 	}()
 
 	authURL := strings.TrimRight(serverURL, "/") + "/auth/cli/authorize?state=" + url.QueryEscape(startResponse.State)
-	fmt.Printf("Opening browser to authorize: %s\n", authURL)
+	out := cmd.OutOrStdout()
+	fmt.Fprintf(out, "Opening browser to authorize: %s\n", authURL)
 	if err := openBrowser(authURL); err != nil {
-		fmt.Printf("Could not open the browser: %v\nOpen the URL above manually.\n", err)
+		fmt.Fprintf(out, "Could not open the browser: %v\nOpen the URL above manually.\n", err)
 	}
 
 	var callback cliAuthorizationCallback
 	select {
 	case callback = <-callbackChan:
 	case err := <-errChan:
-		fmt.Printf("Login failed: %v\n", err)
-		return
+		return fmt.Errorf("login failed: %w", err)
 	case <-time.After(5 * time.Minute):
-		fmt.Println("Login timed out.")
-		return
+		return fmt.Errorf("login timed out")
 	}
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -130,20 +131,22 @@ func runLogin(cmd *cobra.Command, args []string) {
 
 	tokenResponse, err := redeemCLILogin(client, serverURL, callback, verifier)
 	if err != nil {
-		fmt.Printf("Login failed: %v\n", err)
-		return
+		return fmt.Errorf("login failed: %w", err)
 	}
 	if _, err := SaveConfig(serverURL, tokenResponse.Token, ""); err != nil {
-		fmt.Printf("Error saving config: %v\n", err)
-		return
+		return fmt.Errorf("save config: %w", err)
 	}
-	fmt.Printf("Logged in as %s.\n", tokenResponse.Username)
+	fmt.Fprintf(out, "Logged in as %s.\n", tokenResponse.Username)
+	return nil
 }
 
-func startCLILogin(client *http.Client, baseURL, callbackURL, challenge string) (cliAuthorizationStartResponse, error) {
+func startCLILogin(client *http.Client, baseURL, callbackURL, challenge, device string) (cliAuthorizationStartResponse, error) {
+	if device == "" {
+		device = "Jotist CLI"
+	}
 	body := map[string]string{
 		"callback_url":          callbackURL,
-		"device_name":           "Jotist CLI",
+		"device_name":           device,
 		"code_challenge":        challenge,
 		"code_challenge_method": "S256",
 	}

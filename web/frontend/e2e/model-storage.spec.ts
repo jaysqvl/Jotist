@@ -272,6 +272,10 @@ test('model storage and removal remain readable in dark mode', async ({ page }, 
     await page.getByRole('button', { name: 'Toggle theme', exact: true }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await noOverflow(page);
+    // Colors are too faint to pass while they fade from light to dark.
+    await page.evaluate(() => Promise.allSettled(document.getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished)));
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('model-storage-dark.png'), fullPage: true });
     await page.getByRole('button', { name: 'Remove Cohere Transcribe 2B', exact: true }).click();

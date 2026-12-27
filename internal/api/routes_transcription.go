@@ -32,14 +32,16 @@ func registerTranscriptionRoutes(v1 routeGroup, handler *Handler, authService *a
 		Tags:        []string{"transcription"},
 		Parameters: []*huma.Param{
 			{In: "query", Name: "page", Description: "Page number", Required: false, Schema: &huma.Schema{Type: "integer", Default: 1}},
-			{In: "query", Name: "limit", Description: "Items per page", Required: false, Schema: &huma.Schema{Type: "integer", Default: 10}},
+			{In: "query", Name: "limit", Description: "Items per page, or 0 for the total alone", Required: false, Schema: &huma.Schema{Type: "integer", Default: 10}},
 			stringParam("query", "sort_by", "Sort By", false),
 			stringParam("query", "sort_order", "Sort Order (asc/desc)", false),
 			stringParam("query", "q", "Search in title and audio filename", false),
 			stringParam("query", "updated_after", "Filter by updated_at > timestamp (RFC3339)", false),
+			{In: "query", Name: "source", Description: "Only recordings that the CLI added or asked to transcribe (cli), or all others (web). Sort by cli_activity for the newest CLI requests first. The CLI names its computer in the X-Jotist-CLI-Device request header.", Required: false, Schema: &huma.Schema{Type: "string", Enum: []any{"web", "cli"}}},
 		},
 		Responses: map[string]*huma.Response{
 			"200": jsonResponse[recordingListResponse](spec, "OK"),
+			"400": errorResponse("Bad Request"),
 			"500": errorResponse("Internal Server Error"),
 		},
 	})

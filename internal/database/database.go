@@ -87,6 +87,7 @@ func Initialize(dbPath string) error {
 	if err := DB.AutoMigrate(
 		&models.TranscriptionJob{},
 		&models.TranscriptionJobExecution{},
+		&models.CLIActivity{},
 		&models.RecoveryStage{},
 		&models.RecoveryAttempt{},
 		&models.RecoveryCheckpoint{},

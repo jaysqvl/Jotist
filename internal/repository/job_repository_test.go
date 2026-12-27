@@ -15,7 +15,7 @@ import (
 func TestJobRepositoryListWithParamsSortAllowlist(t *testing.T) {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	require.NoError(t, err)
-	require.NoError(t, db.AutoMigrate(&models.TranscriptionJob{}))
+	require.NoError(t, db.AutoMigrate(&models.TranscriptionJob{}, &models.CLIActivity{}))
 
 	base := time.Date(2026, 6, 29, 12, 0, 0, 0, time.UTC)
 	createJob := func(id, title string, createdAt time.Time) {
@@ -36,7 +36,7 @@ func TestJobRepositoryListWithParamsSortAllowlist(t *testing.T) {
 	repo := NewJobRepository(db)
 
 	t.Run("allows known columns", func(t *testing.T) {
-		jobs, count, err := repo.ListWithParams(context.Background(), 0, 10, "title", "asc", "", nil)
+		jobs, count, err := repo.ListWithParams(context.Background(), 0, 10, "title", "asc", "", nil, "")
 		require.NoError(t, err)
 		require.Equal(t, int64(2), count)
 		require.Equal(t, []string{"old", "new"}, jobIDs(jobs))
@@ -51,6 +51,7 @@ func TestJobRepositoryListWithParamsSortAllowlist(t *testing.T) {
 			"asc; drop table transcription_jobs; --",
 			"",
 			nil,
+			"",
 		)
 		require.NoError(t, err)
 		require.Equal(t, int64(2), count)

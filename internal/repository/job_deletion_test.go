@@ -20,7 +20,7 @@ func deletionFixture(t *testing.T) (*gorm.DB, JobRepository, []any) {
 	require.NoError(t, err)
 	sqlDB.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	children := []any{&models.ChatMessage{}, &models.ChatSession{}, &models.Note{}, &models.Summary{}, &models.SpeakerMapping{}, &models.TranscriptionQueueItem{}, &models.TranscriptionJobExecution{}, &models.MultiTrackFile{}}
+	children := []any{&models.ChatMessage{}, &models.ChatSession{}, &models.Note{}, &models.Summary{}, &models.SpeakerMapping{}, &models.TranscriptionQueueItem{}, &models.TranscriptionJobExecution{}, &models.MultiTrackFile{}, &models.CLIActivity{}}
 	require.NoError(t, db.AutoMigrate(append([]any{&models.TranscriptionJob{}}, children...)...))
 	for _, id := range []string{"remove", "keep"} {
 		require.NoError(t, db.Create(&models.TranscriptionJob{ID: id, AudioPath: id + ".wav", Status: models.StatusCompleted}).Error)
@@ -32,6 +32,7 @@ func deletionFixture(t *testing.T) (*gorm.DB, JobRepository, []any) {
 		require.NoError(t, db.Create(&models.TranscriptionJobExecution{ID: id + "-execution", TranscriptionJobID: id, StartedAt: time.Now(), Status: models.StatusCompleted}).Error)
 		require.NoError(t, db.Create(&models.TranscriptionQueueItem{TranscriptionJobID: id, Status: models.QueueStatusCompleted}).Error)
 		require.NoError(t, db.Create(&models.MultiTrackFile{TranscriptionJobID: id, FileName: "track", FilePath: id + ".wav"}).Error)
+		require.NoError(t, RecordCLIActivity(context.Background(), db, id, "laptop", "192.0.2.1"))
 	}
 	return db, NewJobRepository(db), children
 }

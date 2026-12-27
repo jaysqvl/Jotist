@@ -212,7 +212,7 @@ func (suite *CLIHandlerTestSuite) TestGetInstallScript() {
 	assert.Equal(suite.T(), "text/x-shellscript", w.Header().Get("Content-Type"))
 
 	body := w.Body.String()
-	assert.Contains(suite.T(), body, "#!/bin/bash")
+	assert.Contains(suite.T(), body, "#!/bin/sh")
 	assert.Contains(suite.T(), body, "curl --fail --silent --show-error --location")
 	assert.NotContains(suite.T(), body, "TOKEN=")
 

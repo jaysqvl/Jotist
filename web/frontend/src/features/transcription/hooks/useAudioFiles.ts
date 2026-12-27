@@ -1,7 +1,18 @@
+import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { sortProfilesByName } from '@/lib/profiles';
 import { uploadResumable, type UploadProgressInfo } from '@/lib/resumableUpload';
+
+// One entry per device that added or transcribed the recording through the CLI,
+// latest request first. CLIs from before device names report an empty one.
+export interface CLIActivity {
+    device: string;
+    address: string;
+    first_request_at: string;
+    last_request_at: string;
+}
 
 export interface AudioFile {
     id: string;
@@ -16,6 +27,7 @@ export interface AudioFile {
     individual_transcripts?: any;
     speakers?: number;
     duration?: number;
+    cli_activity?: CLIActivity[];
 }
 
 export interface AudioFilesResponse {
@@ -34,9 +46,10 @@ interface AudioListParams {
     search?: string;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
+    source?: 'web' | 'cli';
 }
 
-export function useAudioList(params: AudioListParams) {
+export function useAudioList(params: AudioListParams, refetchInterval: number | false = false) {
     const { getAuthHeaders } = useAuth();
 
     return useQuery({
@@ -48,6 +61,7 @@ export function useAudioList(params: AudioListParams) {
             });
 
             if (params.search) searchParams.set('q', params.search);
+            if (params.source) searchParams.set('source', params.source);
             if (params.sortBy) {
                 searchParams.set('sort_by', params.sortBy);
                 searchParams.set('sort_order', params.sortOrder || 'desc');
@@ -64,7 +78,7 @@ export function useAudioList(params: AudioListParams) {
             return response.json() as Promise<AudioFilesResponse>;
         },
         placeholderData: keepPreviousData,
-        refetchInterval: false
+        refetchInterval
     });
 }
 
@@ -80,6 +94,7 @@ export function useAudioListInfinite(params: Omit<AudioListParams, 'page'>) {
             });
 
             if (params.search) searchParams.set('q', params.search);
+            if (params.source) searchParams.set('source', params.source);
             if (params.sortBy) {
                 searchParams.set('sort_by', params.sortBy);
                 searchParams.set('sort_order', params.sortOrder || 'desc');
@@ -104,6 +119,15 @@ export function useAudioListInfinite(params: Omit<AudioListParams, 'page'>) {
         initialPageParam: 1,
         refetchInterval: false
     });
+}
+
+// What is added here goes in the Web tab, so the CLI tab gives way to it.
+export function useLeaveCLITab() {
+    const navigate = useNavigate();
+    return useCallback(() => {
+        const { pathname, search } = window.location;
+        if (pathname === '/' && new URLSearchParams(search).get('view') === 'cli') navigate('/', { replace: true });
+    }, [navigate]);
 }
 
 export function useAudioUpload() {
@@ -162,6 +186,7 @@ export function useYouTubeDownload() {
     const queryClient = useQueryClient();
 
     return useMutation({
+        onMutate: useLeaveCLITab(),
         mutationFn: async ({ url, title }: { url: string, title?: string }) => {
             const response = await fetch("/api/v1/transcription/youtube", {
                 method: "POST",

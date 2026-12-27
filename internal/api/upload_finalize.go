@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -22,6 +23,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type assembledUploadFile struct {
@@ -96,6 +98,9 @@ func (h *Handler) finalizeAssembledUpload(c *gin.Context, session *models.Upload
 		if err != nil {
 			return nil, err
 		}
+		if session.ProfileID != nil {
+			return h.submitUploadWithProfile(c, session, file, title)
+		}
 		params, err := submitParamsFromJSON(session.ParametersJSON)
 		if err != nil {
 			return nil, invalidUploadParametersError{err}
@@ -157,11 +162,17 @@ func (h *Handler) respondWithCompletedUpload(c *gin.Context, session *models.Upl
 
 // persistUploadedJob binds resumable sessions in the same transaction as the
 // recording. Multipart uploads retain their existing repository operation.
-func (h *Handler) persistUploadedJob(ctx context.Context, job *models.TranscriptionJob, sessionID string) error {
+func (h *Handler) persistUploadedJob(c *gin.Context, job *models.TranscriptionJob, sessionID string) error {
+	var err error
 	if sessionID == "" {
-		return h.jobRepo.Create(ctx, job)
+		err = h.jobRepo.Create(c.Request.Context(), job)
+	} else {
+		err = repository.CommitUploadResult(c.Request.Context(), database.DB, sessionID, job)
 	}
-	return repository.CommitUploadResult(ctx, database.DB, sessionID, job)
+	if err == nil {
+		recordCLIActivity(c, job.ID)
+	}
+	return err
 }
 
 func (h *Handler) createUploadedAudioJob(c *gin.Context, filePath, title, sessionID string) (*models.TranscriptionJob, error) {
@@ -181,7 +192,7 @@ func (h *Handler) createUploadedAudioJob(c *gin.Context, filePath, title, sessio
 		job.Title = stringPtr(strings.TrimSpace(title))
 	}
 
-	if err := h.persistUploadedJob(c.Request.Context(), &job, sessionID); err != nil {
+	if err := h.persistUploadedJob(c, &job, sessionID); err != nil {
 		_ = h.fileService.RemoveFile(finalPath)
 		return nil, fmt.Errorf("Failed to create job")
 	}
@@ -208,7 +219,7 @@ func (h *Handler) createUploadedVideoJob(c *gin.Context, videoPath, title, sessi
 		job.Title = stringPtr(strings.TrimSpace(title))
 	}
 
-	if err := h.persistUploadedJob(c.Request.Context(), &job, sessionID); err != nil {
+	if err := h.persistUploadedJob(c, &job, sessionID); err != nil {
 		_ = h.fileService.RemoveFile(videoPath)
 		_ = h.fileService.RemoveFile(audioPath)
 		return nil, fmt.Errorf("Failed to create job")
@@ -262,6 +273,51 @@ func (h *Handler) createSubmittedJobWithParams(c *gin.Context, filePath, title s
 	if err := h.resolveTranscriptionContext(c, &params); err != nil {
 		return nil, err
 	}
+	return h.createPendingJob(c, filePath, title, params, sessionID)
+}
+
+// loadSubmitProfile finds a saved profile that can run on a single audio file.
+func (h *Handler) loadSubmitProfile(ctx context.Context, id string) (*models.TranscriptionProfile, error) {
+	profile, err := h.profileRepo.FindByID(ctx, id)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, invalidUploadParametersError{fmt.Errorf("Profile not found")}
+	}
+	if err != nil {
+		return nil, fmt.Errorf("Failed to load profile")
+	}
+	if profile.Parameters.IsMultiTrackEnabled {
+		return nil, invalidUploadParametersError{fmt.Errorf("Multi-track transcription cannot be used with single-track audio files")}
+	}
+	return profile, nil
+}
+
+// submitUploadWithProfile starts a saved profile on a finished upload. As with
+// /start and /queue, the stored profile wins over parameters sent with it.
+func (h *Handler) submitUploadWithProfile(c *gin.Context, session *models.UploadSession, file assembledUploadFile, title string) (*models.TranscriptionJob, error) {
+	profile, err := h.loadSubmitProfile(c.Request.Context(), *session.ProfileID)
+	if err != nil {
+		return nil, err
+	}
+	params, err := h.admitSavedProfile(c, profile)
+	if errors.Is(err, repository.ErrAdaptiveConflict) {
+		return nil, err
+	}
+	if err != nil {
+		return nil, invalidUploadParametersError{err}
+	}
+	if err := validateModelRunOptions(params); err != nil {
+		return nil, invalidUploadParametersError{err}
+	}
+	path, err := h.moveAssembledToUpload(file)
+	if err != nil {
+		return nil, err
+	}
+	return h.createPendingJob(c, path, title, params, session.ID)
+}
+
+// createPendingJob saves a recording whose run settings are already admitted and
+// dispatches it.
+func (h *Handler) createPendingJob(c *gin.Context, filePath, title string, params models.WhisperXParams, sessionID string) (*models.TranscriptionJob, error) {
 	jobID := filenameWithoutExt(filePath)
 	job := models.TranscriptionJob{
 		ID:          jobID,
@@ -274,7 +330,7 @@ func (h *Handler) createSubmittedJobWithParams(c *gin.Context, filePath, title s
 		job.Title = stringPtr(strings.TrimSpace(title))
 	}
 
-	if err := h.persistUploadedJob(c.Request.Context(), &job, sessionID); err != nil {
+	if err := h.persistUploadedJob(c, &job, sessionID); err != nil {
 		_ = h.fileService.RemoveFile(filePath)
 		return nil, fmt.Errorf("Failed to create job")
 	}
@@ -422,7 +478,7 @@ func (h *Handler) createMultiTrackJobFromPaths(c *gin.Context, title string, aup
 		MultiTrackFiles:  trackFiles,
 	}
 
-	if err := h.persistUploadedJob(c.Request.Context(), &job, sessionID); err != nil {
+	if err := h.persistUploadedJob(c, &job, sessionID); err != nil {
 		_ = h.fileService.RemoveDirectory(jobDir)
 		return nil, fmt.Errorf("Failed to create job")
 	}

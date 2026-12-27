@@ -435,6 +435,10 @@
             "type": "string"
           },
           "parameters": {},
+          "profile_id": {
+            "description": "Saved profile to start when a submit upload completes. It takes precedence over parameters.",
+            "type": "string"
+          },
           "profile_name": {
             "type": "string"
           },
@@ -1651,6 +1655,9 @@
           "kind": {
             "type": "string"
           },
+          "profile_id": {
+            "type": "string"
+          },
           "result_id": {
             "type": "string"
           },
@@ -2334,6 +2341,32 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "models.CLIActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "first_request_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_request_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device",
+          "address",
+          "first_request_at",
+          "last_request_at"
+        ],
         "type": "object"
       },
       "models.ExecutionPolicy": {
@@ -3250,6 +3283,16 @@
           },
           "aup_file_path": {
             "type": "string"
+          },
+          "cli_activity": {
+            "description": "Computers whose CLI worked on the recording, latest request first. Only the list of recordings includes them.",
+            "items": {
+              "$ref": "#/components/schemas/models.CLIActivity"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "created_at": {
             "format": "date-time",
@@ -9363,7 +9406,7 @@
             }
           },
           {
-            "description": "Items per page",
+            "description": "Items per page, or 0 for the total alone",
             "in": "query",
             "name": "limit",
             "schema": {
@@ -9402,6 +9445,18 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Only recordings that the CLI added or asked to transcribe (cli), or all others (web). Sort by cli_activity for the newest CLI requests first. The CLI names its computer in the X-Jotist-CLI-Device request header.",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "enum": [
+                "web",
+                "cli"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9414,6 +9469,24 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request"
           },
           "401": {
             "content": {
@@ -10531,7 +10604,7 @@
     },
     "/api/v1/transcription/uploads": {
       "post": {
-        "description": "Start a resumable upload with a kind and a list of files. Save the returned upload token for chunk, completion and cancellation requests.\nAudio, quick and submit uploads require one audio file. Video requires one video file. Multitrack requires one aup file and at least one track.",
+        "description": "Start a resumable upload with a kind and a list of files. Save the returned upload token for chunk, completion and cancellation requests.\nAudio, quick and submit uploads require one audio file. Video requires one video file. Multitrack requires one aup file and at least one track.\nA submit upload is transcribed as soon as it completes, with the saved profile in profile_id or with parameters.",
         "operationId": "create-upload-session",
         "requestBody": {
           "content": {

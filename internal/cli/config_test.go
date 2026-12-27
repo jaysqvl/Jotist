@@ -1,8 +1,14 @@
 package cli
 
 import (
+	"bufio"
+	"context"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -48,10 +54,23 @@ func TestConfigUsesJotistOrExplicitFile(t *testing.T) {
 			require.Equal(t, "https://updated.example", stored.GetString("server_url"))
 			require.Equal(t, "updated-login", stored.GetString("token"))
 			require.Equal(t, "/recordings", stored.GetString("watch_folder"))
-			info, err := os.Stat(path)
-			require.NoError(t, err)
-			require.Equal(t, os.FileMode(0600), info.Mode().Perm())
+			if runtime.GOOS != "windows" {
+				info, err := os.Stat(path)
+				require.NoError(t, err)
+				require.Equal(t, os.FileMode(0600), info.Mode().Perm())
+			}
 		})
+	}
+}
+
+func TestDeviceLabelFitsTheServer(t *testing.T) {
+	for name, want := range map[string]string{
+		" Studio \t Mac\n":                 "Studio Mac",
+		"Zoë’s\x1b[31m PC\x00\xff":         "Zoë’s[31m PC",
+		strings.Repeat("録音", 40):           strings.Repeat("録音", 32),
+		strings.Repeat("a", 63) + " spare": strings.Repeat("a", 63),
+	} {
+		require.Equal(t, want, (&Config{DeviceName: name}).deviceLabel())
 	}
 }
 
@@ -88,5 +107,45 @@ func TestJotistWatcherIdentityAndSelectedConfig(t *testing.T) {
 	require.Equal(t, "jotist-watcher", config.Name)
 	require.Equal(t, "Jotist Watcher Service", config.DisplayName)
 	require.Equal(t, []string{"service-run", "--config", "/private/config.yaml"}, config.Arguments)
-	require.Equal(t, filepath.Join(os.TempDir(), "jotist-service.log"), getLogFilePath())
+	// The service and the user who reads its log have different temporary folders.
+	logFile := getLogFilePath()
+	t.Setenv("TMPDIR", t.TempDir())
+	require.True(t, filepath.IsAbs(logFile))
+	require.Equal(t, logFile, getLogFilePath())
+}
+
+func TestFollowLogStartsNearTheEndAndContinues(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "service.log")
+	log, err := os.Create(path)
+	require.NoError(t, err)
+	defer log.Close()
+	for i := range 1000 {
+		fmt.Fprintf(log, "old line %d\n", i)
+	}
+	file, err := os.Open(path)
+	require.NoError(t, err)
+	defer file.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	reader, writer := io.Pipe()
+	stopped := make(chan error, 1)
+	go func() { stopped <- followLog(ctx, file, writer) }()
+	lines := bufio.NewScanner(reader)
+	require.True(t, lines.Scan())
+	require.Regexp(t, `^old line [6-9]\d\d$`, lines.Text())
+	for lines.Text() != "old line 999" {
+		require.True(t, lines.Scan())
+	}
+	fmt.Fprintln(log, "new line")
+	require.True(t, lines.Scan())
+	require.Equal(t, "new line", lines.Text())
+
+	require.NoError(t, log.Truncate(0))
+	_, err = log.Seek(0, io.SeekStart)
+	require.NoError(t, err)
+	fmt.Fprintln(log, "after emptying the log")
+	require.True(t, lines.Scan())
+	require.Equal(t, "after emptying the log", lines.Text())
+	cancel()
+	require.NoError(t, <-stopped)
 }

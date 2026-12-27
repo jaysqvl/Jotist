@@ -15,7 +15,7 @@ behavior instead of introducing another implementation or generated copy.
 | Python runtimes | `internal/transcription/adapters/py` | Dependency recipes, embedded scripts, and vendored compatibility code |
 | Application frontend | `web/frontend/src` | User workflows and browser state |
 | Embedded frontend | `internal/web/static.go` | Serving the build generated from `web/frontend` |
-| CLI | `cmd/jotist-cli`, `internal/cli` | Folder watching, uploads, and server controls using Jotist command, config, cache, and service names |
+| CLI | `cmd/jotist-cli`, `internal/cli` | Folder watching, uploads, remote transcription, and server controls using Jotist command, config, cache, and service names |
 | Project website | `web/project-site` | Public documentation and API reference |
 | Engineering documentation | `docs/*.md`, `docs/design`, qualification JSON | Decisions, operator procedures, and recorded validation evidence |
 
