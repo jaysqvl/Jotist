@@ -10,5 +10,58 @@
     "diarizen",
     "local-asr"
   ],
-  "exceptions": []
+  "exceptions": [
+    {
+      "id": "transformers-5.17.0-serve-not-started",
+      "package": "transformers",
+      "version": "5.17.0",
+      "advisory_ids": [
+        "GHSA-p9cj-vqc4-6qf6"
+      ],
+      "adapters": [
+        "nvidia-asr",
+        "canary-qwen",
+        "whisperx",
+        "diarizen",
+        "local-asr"
+      ],
+      "review_by": "2027-01-30",
+      "reason": "The advisory affects only the optional `transformers serve` web server, whose request handlers can load models that the operator did not pin. Jotist never starts that server: its workers import Transformers as a library to process one local recording. The listed installed files contain the affected command and handlers. Version 5.25.0 fixes them, but moving to it changes every Transformers-based model and first needs the checkpoint qualification in docs/python-runtime-maintenance.md.",
+      "references": [
+        "https://github.com/advisories/GHSA-p9cj-vqc4-6qf6",
+        "https://github.com/huggingface/transformers/pull/50927"
+      ],
+      "source_sha256": {
+        "transformers/cli/serve.py": "c84a7f629be6dbb172599011db801c0c5d1e3c5ad6412c31c5522c8fc34f2c12",
+        "transformers/cli/serving/server.py": "a8510947790969b5887a01a45f72cf24d5519903aa10cdae93afc0af67cc9ae6",
+        "transformers/cli/serving/transcription.py": "908d4b713fc1cfcb50d9c940147153292a2c63bde4d79449666da106b5270e2f"
+      }
+    },
+    {
+      "id": "pillow-13.0.0-image-math-not-used",
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisory_ids": [
+        "GHSA-rr9w-vmjp-9cg9"
+      ],
+      "adapters": [
+        "nvidia-asr",
+        "canary-qwen",
+        "pyannote",
+        "whisperx",
+        "suplime",
+        "diarizen",
+        "local-asr"
+      ],
+      "review_by": "2027-01-30",
+      "reason": "No fixed release exists yet. The crash needs an ImageMath integer division or modulo on a crafted image. Jotist's workers receive decoded audio and text, never images, and no Jotist adapter imports Pillow, which is only installed as a dependency of other packages. The listed installed file is the only Python code that reaches the affected C functions. Remove this exception once a release contains the upstream fix.",
+      "references": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9",
+        "https://github.com/python-pillow/Pillow/pull/10641"
+      ],
+      "source_sha256": {
+        "PIL/ImageMath.py": "5cfa1434c498968fbd4a7708760c5d2c7cfafbc334b68de87758549f3047b839"
+      }
+    }
+  ]
 }

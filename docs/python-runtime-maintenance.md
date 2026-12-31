@@ -218,11 +218,23 @@ dependencies. It runs one qualification worker per host and retains only numeric
 output evidence. Listing a supported path does not mean it has passed on the
 current release.
 
-The expired NLTK and Lightning exceptions have been removed. Installed dependency
-audits run against the actual materialized Jotist callers and currently have no
-advisory exceptions. The NLTK 3.10.4 update includes model-path guards, including
-the Weka model path missed by the earlier release; the application continues to
-use fixed Punkt resources for alignment.
+The expired NLTK and Lightning exceptions have been removed. The NLTK 3.10.4
+update includes model-path guards, including the Weka model path missed by the
+earlier release; the application continues to use fixed Punkt resources for
+alignment.
+
+Installed dependency audits run against the actual materialized Jotist callers.
+Two exceptions are active until 2027-01-30, both for code that Jotist never runs:
+
+- `transformers serve`, the web server included in Transformers
+  ([GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)).
+  Remove this exception by qualifying Transformers 5.25.0 or newer with the
+  actual model checkpoints.
+- Pillow's ImageMath module
+  ([GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). No
+  fixed release exists yet. Remove this exception when one does.
+
+A test fails if a bundled adapter starts to use either of them.
 
 Direct security-sensitive dependencies are pinned. Other transitive requirements
 still resolve through uv at installation; the saved validation graphs describe

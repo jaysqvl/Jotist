@@ -3,7 +3,9 @@
 from datetime import date
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -72,6 +74,25 @@ class AuditPolicyTests(unittest.TestCase):
         self.assertIsNone(self.match(advisory="GHSA-new"))
         self.assertIsNone(self.match(adapter="canary-qwen"))
         self.assertIsNone(self.match(today=date(2026, 10, 14)))
+
+    def test_bundled_adapters_avoid_the_code_behind_current_exceptions(self):
+        unused_code = {
+            "transformers-5.17.0-serve-not-started": r"transformers[ .]serve|transformers\.cli",
+            "pillow-13.0.0-image-math-not-used": r"\bPIL\b|ImageMath",
+        }
+        exceptions = json.loads(audit.POLICY.read_text())["exceptions"]
+        self.assertEqual({e["id"] for e in exceptions}, set(unused_code))
+        adapters = audit.POLICY.parents[1] / "internal/transcription/adapters"
+        sources = [
+            path for path in adapters.rglob("*") if path.suffix in {".py", ".go"}
+        ]
+        self.assertGreater(len(sources), 50)
+        for path in sources:
+            source = path.read_text(encoding="utf-8")
+            for name, pattern in unused_code.items():
+                self.assertIsNone(
+                    re.search(pattern, source), f"{path} breaks the exception {name}"
+                )
 
     def test_changed_or_missing_source_invalidates_exception(self):
         (self.site / "saving.py").write_text("different source\n")
