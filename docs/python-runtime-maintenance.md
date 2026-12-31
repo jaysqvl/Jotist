@@ -77,9 +77,21 @@ executables. This does not establish the security of the host's kernel.
 
 `scripts/container-header-review.json` records the exact Ubuntu package PURL,
 version, architecture, path manifest and individually reviewed CVE fix commits.
-The current package is `6.8.0-151.151`. The November 15 review compared the
-official AMD64 and ARM64 packages with the previously reviewed versions and
-matched their complete file hashes to the CI images. The twelve changed
+The current package is `6.8.0-163.163`.
+
+The December 31 review compared the official AMD64 and ARM64 packages with the
+previously reviewed `6.8.0-151.151` and matched their file paths and complete
+payload hashes to all three built images. The installed paths are unchanged.
+Five headers and the package changelog changed: the BPF header adds a field, the
+PCI header names more error bits, the AMD64 KVM header drops a field, and two
+headers change comments only. All three scans reported the same 401 findings,
+337 of them new. None of the 1,848 mainline and stable commits cited for the new
+findings changes an installed path, an exported header or a syscall table.
+[Ubuntu security notice USN-9900-1](https://ubuntu.com/security/notices/USN-9900-1).
+
+The November 15 review compared the official AMD64 and ARM64 packages with the
+previously reviewed versions and matched their complete file hashes to the CI
+images. The twelve changed
 headers contain userspace API declarations, include order changes and comments.
 The November 19 review matched the same package payload in all three CI images.
 It checked 264 stable kernel commits cited for 45 additional findings against
@@ -105,7 +117,7 @@ the ARM review until it is rechecked. `prepare_container_vex.py` then produces v
 [OpenVEX](https://trivy.dev/docs/latest/supply-chain/vex/file/) statements with
 `vulnerable_code_not_present`. The original scan, actual file inspection,
 generated VEX and final scan are retained together. The review expires on
-2026-11-22. Changed package identity or payload, expired reviews, and missing
+2027-01-30. Changed package identity or payload, expired reviews, and missing
 evidence fail qualification. New CVEs and findings on any other package retain
 the HIGH/CRITICAL gate, including findings without an available fix. The image
 gate runs before signed qualification and alias promotion.
