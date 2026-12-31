@@ -234,7 +234,10 @@ Two exceptions are active until 2027-01-30, both for code that Jotist never runs
   ([GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). No
   fixed release exists yet. Remove this exception when one does.
 
-A test fails if a bundled adapter starts to use either of them.
+Neither exception is bound to caller files, because no caller uses the affected
+code. Instead, a test fails when Jotist's own code, scripts or images start to use
+it. The test does not look into installed libraries or into model code that is
+loaded from Hugging Face, so check those again when an exception is renewed.
 
 Direct security-sensitive dependencies are pinned. Other transitive requirements
 still resolve through uv at installation; the saved validation graphs describe

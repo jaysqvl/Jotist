@@ -33,6 +33,7 @@
       ],
       "source_sha256": {
         "transformers/cli/serve.py": "c84a7f629be6dbb172599011db801c0c5d1e3c5ad6412c31c5522c8fc34f2c12",
+        "transformers/cli/serving/model_manager.py": "b04dcb8f90e055918a022baa82d590f3913e1cbc091196074674102296a07d8f",
         "transformers/cli/serving/server.py": "a8510947790969b5887a01a45f72cf24d5519903aa10cdae93afc0af67cc9ae6",
         "transformers/cli/serving/transcription.py": "908d4b713fc1cfcb50d9c940147153292a2c63bde4d79449666da106b5270e2f"
       }

@@ -75,18 +75,40 @@ class AuditPolicyTests(unittest.TestCase):
         self.assertIsNone(self.match(adapter="canary-qwen"))
         self.assertIsNone(self.match(today=date(2026, 10, 14)))
 
-    def test_bundled_adapters_avoid_the_code_behind_current_exceptions(self):
+    def test_jotist_avoids_the_code_behind_current_exceptions(self):
+        # Covers Jotist's own files, not installed libraries or model code.
         unused_code = {
-            "transformers-5.17.0-serve-not-started": r"transformers[ .]serve|transformers\.cli",
+            "transformers-5.17.0-serve-not-started": (
+                r"\btransformers\b\W{1,8}(?:serve|cli)\b"
+                r"|\bfrom\s+transformers\s+import\s+(?:\([^)]*|[^\n]*)\bcli\b"
+            ),
             "pillow-13.0.0-image-math-not-used": r"\bPIL\b|ImageMath",
         }
+        for uses in (
+            'exec.Command("transformers", "serve", "--port", "8000")',
+            '[sys.executable, "-m", "transformers", "serve"]',
+            'ENTRYPOINT ["transformers", "serve"]',
+            "from transformers.cli.serving import server",
+            "from transformers import AutoModel, cli",
+            "from PIL import ImageMath",
+        ):
+            self.assertTrue(any(re.search(p, uses) for p in unused_code.values()), uses)
+
         exceptions = json.loads(audit.POLICY.read_text())["exceptions"]
         self.assertEqual({e["id"] for e in exceptions}, set(unused_code))
-        adapters = audit.POLICY.parents[1] / "internal/transcription/adapters"
+        root = audit.POLICY.parents[1]
         sources = [
-            path for path in adapters.rglob("*") if path.suffix in {".py", ".go"}
+            path
+            for folder in ("cmd", "deploy", "internal", "pkg", "scripts")
+            for path in (root / folder).rglob("*")
+            if path.is_file()
+            and (
+                path.suffix in {".py", ".go", ".sh", ".yml", ".yaml"}
+                or path.name.startswith("Dockerfile")
+            )
+            and path != Path(__file__).resolve()
         ]
-        self.assertGreater(len(sources), 50)
+        self.assertGreater(len(sources), 300)
         for path in sources:
             source = path.read_text(encoding="utf-8")
             for name, pattern in unused_code.items():
