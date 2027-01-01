@@ -1,109 +1,105 @@
-import { useState, useEffect } from 'react'
-import { cliInstallCommand } from '../hooks/cliInstall'
+import { useState } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { copyText } from '@/lib/clipboard'
+import { cliCommands, type CLISystem } from '../hooks/cliInstall'
 
+const SYSTEMS: Record<CLISystem, string> = { unix: 'macOS and Linux', windows: 'Windows' }
 
 export function CLISettingsTab() {
-    const [installCmd, setInstallCmd] = useState<string>('')
-    const [copied, setCopied] = useState(false)
-    const [loading, setLoading] = useState(true)
+    // The CLI often goes on another computer than the one showing this page.
+    const [system, setSystem] = useState<CLISystem>(navigator.userAgent.includes('Windows') ? 'windows' : 'unix')
+    const [copiedCommand, setCopiedCommand] = useState('')
+    const [copyFailed, setCopyFailed] = useState(false)
+    const commands = cliCommands(window.location.origin, system)
+    const copied = copiedCommand === commands.install
+    const terminal = system === 'windows' ? 'PowerShell' : 'your terminal'
 
-    useEffect(() => {
-        const generateCommand = async () => {
-            try {
-                setInstallCmd(cliInstallCommand(window.location.origin))
-            } catch (err) {
-                console.error(err)
-            } finally {
-                setLoading(false)
-            }
-        }
+    const steps = [
+        {
+            title: 'Authenticate',
+            text: 'Link the CLI to your account. This will open your browser for approval.',
+            command: commands.login,
+        },
+        {
+            title: 'Transcribe a Recording',
+            text: 'Upload a file, transcribe it here with your default profile, and print the transcript in your terminal.',
+            command: 'jotist transcribe meeting.m4a',
+        },
+        {
+            title: 'Watch a Folder',
+            text: 'Start watching a directory for new audio files.',
+            command: commands.watch,
+        },
+        {
+            title: 'Run as Service',
+            text: 'Install as a background service to keep watching after restart.' + (system === 'windows' ? ' Open PowerShell as administrator for this.' : ''),
+            command: commands.service,
+        },
+    ]
 
-        generateCommand()
-    }, [])
-
-    const copyToClipboard = () => {
-        navigator.clipboard.writeText(installCmd)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
+    const copyInstallCommand = async () => {
+        const succeeded = await copyText(commands.install)
+        setCopyFailed(!succeeded)
+        if (!succeeded) return
+        setCopiedCommand(commands.install)
+        setTimeout(() => setCopiedCommand(''), 2000)
     }
 
     return (
-        <div className="space-y-6">
-            <div className="bg-[var(--bg-main)]/50 rounded-[var(--radius-card)] shadow-sm border border-[var(--border-subtle)] overflow-hidden">
-                <div className="p-6">
+        <Tabs value={system} onValueChange={(next) => setSystem(next as CLISystem)} className="gap-6">
+            <TabsList aria-label="Computer that will run the CLI" className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1 sm:w-fit">
+                {(Object.keys(SYSTEMS) as CLISystem[]).map((key) => (
+                    <TabsTrigger
+                        key={key}
+                        value={key}
+                        className="rounded-lg text-gray-600 hover:text-[var(--text-primary)] dark:text-gray-400 dark:hover:text-[var(--text-primary)] sm:px-3 data-[state=active]:bg-brand-50 data-[state=active]:text-brand-700 data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-brand-900 dark:data-[state=active]:text-brand-300"
+                    >
+                        {SYSTEMS[key]}
+                    </TabsTrigger>
+                ))}
+            </TabsList>
+
+            <TabsContent value={system} className="space-y-6">
+                <div className="bg-[var(--bg-main)]/50 rounded-[var(--radius-card)] shadow-sm border border-[var(--border-subtle)] overflow-hidden p-6">
                     <h2 className="text-xl font-bold text-[var(--text-primary)] mb-4">
                         Installation
                     </h2>
                     <p className="text-[var(--text-secondary)] mb-6">
-                        Run this command in your terminal to install the Jotist CLI. This script detects your OS and architecture and installs the jotist command.
+                        Run this command in {terminal} to install or update the jotist command.
                     </p>
-
-                    <div className="relative">
-                        <div className="bg-[#0f172a] rounded-lg p-4 pr-24 font-mono text-sm text-gray-300 overflow-x-auto border border-[var(--border-subtle)]">
-                            {loading ? 'Generating command...' : installCmd}
-                        </div>
+                    <div className="flex flex-col-reverse items-end gap-2 rounded-lg border border-[var(--border-subtle)] bg-[#0f172a] p-2 sm:flex-row sm:items-start">
+                        <pre className="w-full min-w-0 flex-1 whitespace-pre-wrap p-2 font-mono text-sm text-gray-300 [overflow-wrap:anywhere]">
+                            {commands.install}
+                        </pre>
                         <button
-                            onClick={copyToClipboard}
-                            className="absolute right-2 top-2 px-3 py-1.5 bg-carbon-700 hover:bg-carbon-600 text-white text-xs rounded-md transition-colors flex items-center gap-2"
+                            type="button"
+                            onClick={copyInstallCommand}
+                            className="shrink-0 px-3 py-1.5 bg-carbon-700 hover:bg-carbon-600 text-white text-xs rounded-md transition-colors flex items-center gap-2"
                         >
-                            {copied ? (
-                                <>
-                                    <svg className="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                    </svg>
-                                    Copied
-                                </>
-                            ) : (
-                                <>
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                                    </svg>
-                                    Copy
-                                </>
-                            )}
+                            {copied ? <Check aria-hidden="true" className="size-4 text-green-400" /> : <Copy aria-hidden="true" className="size-4" />}
+                            {copied ? 'Copied' : 'Copy'}
                         </button>
                     </div>
-                </div>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-                <div className="bg-[var(--bg-main)]/50 rounded-[var(--radius-card)] shadow-sm border border-[var(--border-subtle)] p-6">
-                    <h3 className="text-lg font-bold text-[var(--text-primary)] mb-3">
-                        1. Authenticate
-                    </h3>
-                    <p className="text-[var(--text-secondary)] text-sm mb-4">
-                        Link the CLI to your account. This will open your browser for approval.
+                    <p role="status" className={copyFailed ? 'mt-3 text-sm text-[var(--text-secondary)]' : 'sr-only'}>
+                        {copyFailed ? 'Your browser blocked copying. Select the command and copy it yourself.' : copied && 'Command copied'}
                     </p>
-                    <div className="bg-[var(--bg-card)] rounded p-3 font-mono text-sm text-[var(--text-primary)] border border-[var(--border-subtle)]">
-                        jotist login
-                    </div>
                 </div>
 
-                <div className="bg-[var(--bg-main)]/50 rounded-[var(--radius-card)] shadow-sm border border-[var(--border-subtle)] p-6">
-                    <h3 className="text-lg font-bold text-[var(--text-primary)] mb-3">
-                        2. Watch a Folder
-                    </h3>
-                    <p className="text-[var(--text-secondary)] text-sm mb-4">
-                        Start watching a directory for new audio files.
-                    </p>
-                    <div className="bg-[var(--bg-card)] rounded p-3 font-mono text-sm text-[var(--text-primary)] border border-[var(--border-subtle)]">
-                        jotist watch ~/Recordings
-                    </div>
+                <div className="grid gap-6 md:grid-cols-2">
+                    {steps.map(({ title, text, command }, index) => (
+                        <div key={title} className="min-w-0 bg-[var(--bg-main)]/50 rounded-[var(--radius-card)] shadow-sm border border-[var(--border-subtle)] p-6">
+                            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-3">
+                                {index + 1}. {title}
+                            </h3>
+                            <p className="text-[var(--text-secondary)] text-sm mb-4">{text}</p>
+                            <pre className="whitespace-pre-wrap bg-[var(--bg-card)] rounded p-3 font-mono text-sm text-[var(--text-primary)] border border-[var(--border-subtle)] [overflow-wrap:anywhere]">
+                                {command}
+                            </pre>
+                        </div>
+                    ))}
                 </div>
-
-                <div className="bg-[var(--bg-main)]/50 rounded-[var(--radius-card)] shadow-sm border border-[var(--border-subtle)] p-6">
-                    <h3 className="text-lg font-bold text-[var(--text-primary)] mb-3">
-                        3. Run as Service
-                    </h3>
-                    <p className="text-[var(--text-secondary)] text-sm mb-4">
-                        Install as a background service to keep watching after restart.
-                    </p>
-                    <div className="bg-[var(--bg-card)] rounded p-3 font-mono text-sm text-[var(--text-primary)] border border-[var(--border-subtle)]">
-                        sudo jotist install ~/Recordings<br />
-                        sudo jotist start
-                    </div>
-                </div>
-            </div>
-        </div>
+            </TabsContent>
+        </Tabs>
     )
 }

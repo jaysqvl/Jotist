@@ -3,7 +3,13 @@ package cli
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/spf13/viper"
 )
@@ -13,7 +19,41 @@ type Config struct {
 	ServerURL   string `mapstructure:"server_url"`
 	Token       string `mapstructure:"token"`
 	WatchFolder string `mapstructure:"watch_folder"`
+	DeviceName  string `mapstructure:"device_name"`
 }
+
+const maxDeviceLabel = 64 // The server cuts longer names.
+
+// deviceLabel names this computer in the server's CLI tab.
+func (c *Config) deviceLabel() string {
+	name := c.DeviceName
+	if name == "" {
+		name = computerName()
+	}
+	// It travels in a header, which cannot contain line breaks or control characters.
+	name = strings.Join(strings.Fields(strings.Map(func(r rune) rune {
+		if r == utf8.RuneError || !unicode.IsPrint(r) && !unicode.IsSpace(r) {
+			return -1
+		}
+		return r
+	}, name)), " ")
+	if runes := []rune(name); len(runes) > maxDeviceLabel {
+		name = strings.TrimSpace(string(runes[:maxDeviceLabel]))
+	}
+	return name
+}
+
+// computerName prefers the name in a Mac's settings, because its hostname can
+// change with the network.
+var computerName = sync.OnceValue(func() string {
+	if runtime.GOOS == "darwin" {
+		if name, err := exec.Command("/usr/sbin/scutil", "--get", "ComputerName").Output(); err == nil {
+			return string(name)
+		}
+	}
+	name, _ := os.Hostname()
+	return strings.TrimSuffix(name, ".local")
+})
 
 // InitConfig initializes the configuration
 func InitConfig() {
@@ -24,7 +64,7 @@ func InitConfig() {
 		// Find home directory.
 		home, err := os.UserHomeDir()
 		if err != nil {
-			fmt.Println(err)
+			fmt.Fprintln(os.Stderr, err)
 			// Don't exit, just don't load config from home
 		} else {
 			viper.SetConfigFile(defaultConfigPath(home))
@@ -32,7 +72,7 @@ func InitConfig() {
 	}
 
 	viper.SetEnvPrefix("JOTIST")
-	for _, key := range []string{"server_url", "token", "watch_folder"} {
+	for _, key := range []string{"server_url", "token", "watch_folder", "device_name"} {
 		_ = viper.BindEnv(key)
 	}
 	viper.AutomaticEnv()
@@ -107,8 +147,9 @@ func SaveConfig(serverURL, token, watchFolder string) (string, error) {
 // GetConfig returns the current configuration
 func GetConfig() *Config {
 	return &Config{
-		ServerURL:   viper.GetString("server_url"),
+		ServerURL:   strings.TrimRight(viper.GetString("server_url"), "/"),
 		Token:       viper.GetString("token"),
 		WatchFolder: viper.GetString("watch_folder"),
+		DeviceName:  viper.GetString("device_name"),
 	}
 }

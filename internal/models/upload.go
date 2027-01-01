@@ -41,6 +41,7 @@ type UploadSession struct {
 	Status         UploadSessionStatus `json:"status" gorm:"type:varchar(20);not null;default:'active';index"`
 	TokenHash      string              `json:"-" gorm:"type:varchar(64);not null"`
 	Title          *string             `json:"title,omitempty" gorm:"type:text"`
+	ProfileID      *string             `json:"profile_id,omitempty" gorm:"type:varchar(36)"`
 	ProfileName    *string             `json:"profile_name,omitempty" gorm:"type:text"`
 	ParametersJSON *string             `json:"parameters_json,omitempty" gorm:"type:text"`
 	ChunkSize      int64               `json:"chunk_size" gorm:"not null"`

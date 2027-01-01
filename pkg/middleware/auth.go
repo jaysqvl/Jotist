@@ -62,6 +62,7 @@ func AuthMiddleware(authService *auth.AuthService) gin.HandlerFunc {
 		c.Set("auth_type", "jwt")
 		c.Set("user_id", claims.UserID)
 		c.Set("username", claims.Username)
+		c.Set("cli_token", claims.IssuedToCLI())
 		c.Next()
 	}
 }

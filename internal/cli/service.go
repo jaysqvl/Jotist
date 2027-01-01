@@ -1,12 +1,17 @@
 package cli
 
 import (
+	"bufio"
+	"context"
 	"fmt"
+	"io"
 	"log"
 	"os"
-	"os/exec"
 	"os/user"
 	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
 
 	"github.com/kardianos/service"
 	"github.com/spf13/cobra"
@@ -42,7 +47,8 @@ var (
 	logsCmd = &cobra.Command{
 		Use:   "logs",
 		Short: "Tail the service logs",
-		Run:   runLogs,
+		Args:  cobra.NoArgs,
+		RunE:  runLogs,
 	}
 )
 
@@ -188,6 +194,9 @@ func runInstall(cmd *cobra.Command, args []string) {
 								serverURL = userURL
 								fmt.Printf("Inherited server URL from user %s\n", sudoUser)
 							}
+							if device := v.GetString("device_name"); device != "" {
+								viper.Set("device_name", device)
+							}
 						}
 					}
 				}
@@ -213,7 +222,16 @@ func runInstall(cmd *cobra.Command, args []string) {
 		}
 	}
 
-	s, err := service.New(&program{}, getServiceConfig(configPath))
+	if config := GetConfig(); config.ServerURL == "" || config.Token == "" {
+		fmt.Printf("Warning: %s has no login, so the watcher cannot upload yet. Sign in with 'jotist login', or add --config with the settings file of the account that is signed in.\n", configPath)
+	}
+
+	serviceConfig := getServiceConfig(configPath)
+	installed := serviceConfig.Executable
+	if runtime.GOOS == "windows" {
+		serviceConfig.Executable = windowsServiceProgram()
+	}
+	s, err := service.New(&program{}, serviceConfig)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -221,7 +239,49 @@ func runInstall(cmd *cobra.Command, args []string) {
 	if err = s.Install(); err != nil {
 		log.Fatalf("Failed to install service: %v", err)
 	}
+	if !strings.EqualFold(installed, serviceConfig.Executable) {
+		if err = copyProgram(installed, serviceConfig.Executable); err != nil {
+			_ = s.Uninstall()
+			log.Fatalf("Failed to copy the program for the service: %v", err)
+		}
+	}
 	fmt.Println("Service installed successfully.")
+}
+
+// windowsServiceProgram is the service's own copy of this program. The service has
+// full system rights, and the folder the CLI is installed in on Windows can be
+// changed by any program the user runs. Only administrators can change this one. The
+// service still takes its server and folder from the user's settings file.
+func windowsServiceProgram() string {
+	return filepath.Join(os.Getenv("ProgramFiles"), "Jotist", "jotist.exe")
+}
+
+func copyProgram(source, target string) error {
+	data, err := os.ReadFile(source)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(target, data, 0755)
+}
+
+// removeWindowsServiceFiles deletes what the service had in its own folder.
+func removeWindowsServiceFiles() error {
+	for _, path := range []string{windowsServiceProgram(), getLogFilePath()} {
+		err := os.Remove(path)
+		// The program can still be closing just after the service has stopped.
+		for tries := 0; tries < 20 && err != nil && !os.IsNotExist(err); tries++ {
+			time.Sleep(250 * time.Millisecond)
+			err = os.Remove(path)
+		}
+		if err != nil && !os.IsNotExist(err) {
+			return err
+		}
+	}
+	_ = os.Remove(filepath.Dir(windowsServiceProgram())) // Only succeeds if it is empty.
+	return nil
 }
 
 func runStart(cmd *cobra.Command, args []string) {
@@ -251,19 +311,31 @@ func runUninstall(cmd *cobra.Command, args []string) {
 	if err != nil {
 		log.Fatal(err)
 	}
+	// Windows and Linux would otherwise leave a running watcher behind.
+	_ = s.Stop()
 	if err = s.Uninstall(); err != nil {
 		log.Fatalf("Failed to uninstall service: %v", err)
+	}
+	if runtime.GOOS == "windows" {
+		if err = removeWindowsServiceFiles(); err != nil {
+			fmt.Printf("Warning: a file of the service was left behind: %v\n", err)
+		}
 	}
 	fmt.Println("Service uninstalled.")
 }
 
+// getLogFilePath must give the service and the user who runs 'jotist logs' the same
+// file. Only administrators can change its folder. In a shared one, such as /tmp,
+// anyone could put a link in its place and have the service write somewhere else.
 func getLogFilePath() string {
-	return filepath.Join(os.TempDir(), "jotist-service.log")
+	if runtime.GOOS == "windows" {
+		return filepath.Join(filepath.Dir(windowsServiceProgram()), "jotist-service.log")
+	}
+	return "/var/log/jotist-service.log"
 }
 
 func setupServiceLogging() error {
-	logFile := getLogFilePath()
-	f, err := os.OpenFile(logFile, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
+	f, err := os.OpenFile(getLogFilePath(), os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
 	if err != nil {
 		return fmt.Errorf("error opening file: %v", err)
 	}
@@ -271,16 +343,62 @@ func setupServiceLogging() error {
 	return nil
 }
 
-func runLogs(cmd *cobra.Command, args []string) {
+func runLogs(cmd *cobra.Command, args []string) error {
 	logFile := getLogFilePath()
-	fmt.Printf("Tailing logs from %s...\n", logFile)
+	f, err := os.Open(logFile)
+	if os.IsNotExist(err) {
+		return fmt.Errorf("no logs yet; the watcher service writes them to %s", logFile)
+	}
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	fmt.Fprintf(cmd.ErrOrStderr(), "Tailing logs from %s...\n", logFile)
+	return followLog(cmd.Context(), f, cmd.OutOrStdout())
+}
 
-	// Use 'tail -f' to follow logs
-	// This works on macOS/Linux. Windows might need a different approach or just cat.
-	c := exec.Command("tail", "-f", logFile)
-	c.Stdout = os.Stdout
-	c.Stderr = os.Stderr
-	if err := c.Run(); err != nil {
-		fmt.Printf("Error tailing logs: %v\n", err)
+const (
+	recentLogBytes  = 4 << 10
+	logPollInterval = 500 * time.Millisecond
+)
+
+// followLog prints the last lines of a log, then whatever is added to it.
+func followLog(ctx context.Context, file io.ReadSeeker, out io.Writer) error {
+	size, err := file.Seek(0, io.SeekEnd)
+	if err != nil {
+		return err
+	}
+	position := max(0, size-recentLogBytes)
+	if position > 0 {
+		if _, err := file.Seek(position, io.SeekStart); err != nil {
+			return err
+		}
+		// Skip the line that this starts in the middle of.
+		partial, err := bufio.NewReader(file).ReadString('\n')
+		if err != nil && err != io.EOF {
+			return err
+		}
+		position += int64(len(partial))
+	}
+	for {
+		if size, err = file.Seek(0, io.SeekEnd); err != nil {
+			return err
+		}
+		if size < position {
+			position = 0 // Someone emptied the log.
+		}
+		if _, err := file.Seek(position, io.SeekStart); err != nil {
+			return err
+		}
+		written, err := io.Copy(out, file)
+		if err != nil {
+			return err
+		}
+		position += written
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(logPollInterval):
+		}
 	}
 }

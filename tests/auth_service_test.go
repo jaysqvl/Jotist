@@ -246,6 +246,8 @@ func (suite *AuthServiceTestSuite) TestTokenExpiryTime() {
 	claims, err := suite.helper.AuthService.ValidateToken(token)
 	assert.NoError(suite.T(), err)
 
+	assert.False(suite.T(), claims.IssuedToCLI(), "a web session must not be recorded as the CLI")
+
 	// Token should expire 24 hours from generation
 	expectedExpiry := beforeGeneration.Add(24 * time.Hour)
 	actualExpiry := claims.ExpiresAt.Time
@@ -273,6 +275,7 @@ func (suite *AuthServiceTestSuite) TestGenerateLongLivedToken() {
 	claims, err := suite.helper.AuthService.ValidateToken(token)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), user.ID, claims.UserID)
+	assert.True(suite.T(), claims.IssuedToCLI())
 
 	// Token should expire 1 year from generation
 	expectedExpiry := beforeGeneration.Add(365 * 24 * time.Hour)

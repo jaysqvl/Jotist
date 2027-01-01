@@ -221,5 +221,6 @@ func (h *Handler) ResumeRun(c *gin.Context) {
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 		return
 	}
+	recordCLIActivity(c, jobID)
 	c.JSON(http.StatusAccepted, gin.H{"execution_id": runID, "message": "Saved execution admitted for resume"})
 }

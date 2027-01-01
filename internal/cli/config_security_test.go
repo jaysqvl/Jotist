@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -11,6 +12,9 @@ import (
 )
 
 func TestSaveConfigUsesOwnerOnlyPermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no permission bits")
+	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	viper.Reset()

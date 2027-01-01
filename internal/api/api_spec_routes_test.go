@@ -39,6 +39,7 @@ func TestAPISpecMatchesRegisteredRoutes(t *testing.T) {
 		{"GET", "/api/v1/cli/install"}:         "CLI distribution",
 		{"GET", "/install.sh"}:                 "CLI installer alias",
 		{"GET", "/install-cli.sh"}:             "CLI installer alias",
+		{"GET", "/install.ps1"}:                "CLI installer for Windows",
 	}
 	handler := &Handler{config: &config.Config{}}
 	router := SetupRoutes(handler, auth.NewAuthService("isolated-route-coverage"))

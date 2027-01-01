@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -54,6 +56,9 @@ func TestControlCommandsUseAuthenticatedRecoveryAndQueueRoutes(t *testing.T) {
 }
 
 func TestControlRequestRejectsExternalURLAndRedirect(t *testing.T) {
+	home := resetTestConfig(t)
+	t.Setenv("XDG_CONFIG_HOME", home)
+	t.Setenv("APPDATA", home)
 	foreignCalls := 0
 	foreign := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { foreignCalls++ }))
 	defer foreign.Close()
@@ -67,6 +72,51 @@ func TestControlRequestRejectsExternalURLAndRedirect(t *testing.T) {
 		require.Error(t, err)
 	}
 	_, err := controlRequest(context.Background(), cfg, "GET", "/api/v1/transcription/models", nil)
-	require.ErrorContains(t, err, "HTTP 307")
+	require.ErrorContains(t, err, "redirects to "+foreign.URL)
+	viper.Set("server_url", server.URL)
+	viper.Set("token", "private-login")
+	recording := filepath.Join(home, "meeting.m4a")
+	require.NoError(t, os.WriteFile(recording, []byte("audio"), 0600))
+	require.ErrorContains(t, UploadFile(recording), "redirects to "+foreign.URL)
 	require.Zero(t, foreignCalls)
+}
+
+func TestRequestsFollowTheServerFromHTTPToHTTPS(t *testing.T) {
+	secure := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "Bearer private-login", r.Header.Get("Authorization"))
+		_, _ = io.Copy(w, r.Body)
+	}))
+	defer secure.Close()
+	status := http.StatusPermanentRedirect
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, secure.URL+r.URL.Path, status)
+	}))
+	defer server.Close()
+	transport := http.DefaultTransport.(*http.Transport)
+	transport.TLSClientConfig = secure.Client().Transport.(*http.Transport).TLSClientConfig
+	defer func() { transport.TLSClientConfig = nil }()
+
+	cfg := &Config{ServerURL: server.URL, Token: "private-login"}
+	body := `{"profile_id":"saved"}`
+	reply, err := controlRequest(context.Background(), cfg, "POST", "/api/v1/transcription/job/queue", []byte(body))
+	require.NoError(t, err)
+	require.Equal(t, body, string(reply))
+
+	// This kind of redirect would turn the request into a GET without its body.
+	status = http.StatusMovedPermanently
+	_, err = controlRequest(context.Background(), cfg, "POST", "/api/v1/transcription/job/queue", []byte(body))
+	require.ErrorContains(t, err, "redirects to "+secure.URL)
+}
+
+func TestMistypedSubcommandFails(t *testing.T) {
+	resetTestConfig(t)
+	for _, group := range []string{"jobs", "runs", "queue", "profiles", "settings"} {
+		stdout, _, err := runCLI(group, "lsit")
+		require.ErrorContains(t, err, `unknown command "lsit"`)
+		require.Empty(t, stdout)
+
+		stdout, _, err = runCLI(group)
+		require.NoError(t, err)
+		require.Contains(t, stdout, "Available Commands")
+	}
 }

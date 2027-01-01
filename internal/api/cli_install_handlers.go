@@ -65,11 +65,13 @@ func (h *Handler) DownloadCLIBinary(c *gin.Context) {
 	c.FileAttachment(filePath, filename)
 }
 
-const installScript = `#!/bin/bash
+// Some Linux distributions have no bash, so this has to run in any POSIX shell.
+const installScript = `#!/bin/sh
 
-set -euo pipefail
+set -eu
 
 SERVER_URL="${1:-${JOTIST_SERVER_URL:-http://localhost:8080}}"
+SERVER_URL="${SERVER_URL%/}"
 INSTALL_DIR="${JOTIST_INSTALL_DIR:-/usr/local/bin}"
 BINARY_NAME="jotist"
 
@@ -88,9 +90,16 @@ trap 'rm -f "$TMP_BINARY"' EXIT
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
 ARCH="$(uname -m)"
 
-if [ "$ARCH" == "x86_64" ]; then
+case "$OS" in
+    mingw*|msys*|cygwin*)
+        echo "On Windows, run the PowerShell command from Settings > CLI instead."
+        exit 1
+        ;;
+esac
+
+if [ "$ARCH" = "x86_64" ]; then
     ARCH="amd64"
-elif [ "$ARCH" == "aarch64" ] || [ "$ARCH" == "arm64" ]; then
+elif [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
     ARCH="arm64"
 else
     echo "Unsupported architecture: $ARCH"
@@ -103,12 +112,18 @@ echo "Detected OS: $OS, Arch: $ARCH"
 DOWNLOAD_URL="$SERVER_URL/api/v1/cli/download?os=$OS&arch=$ARCH"
 
 echo "Downloading CLI from $DOWNLOAD_URL..."
-curl --fail --silent --show-error --location --output "$TMP_BINARY" -- "$DOWNLOAD_URL"
+CONTENT_TYPE="$(curl --fail --silent --show-error --location --output "$TMP_BINARY" --write-out '%{content_type}' -- "$DOWNLOAD_URL")"
+case "$CONTENT_TYPE" in
+    text/*)
+        echo "$SERVER_URL sent a web page instead of the program. Check the address."
+        exit 1
+        ;;
+esac
 
 chmod 0755 "$TMP_BINARY"
 
 # Handle macOS security protections
-if [ "$OS" == "darwin" ]; then
+if [ "$OS" = "darwin" ]; then
     echo "Applying macOS security fixes..."
     
     # 1. Remove quarantine attribute (Gatekeeper)
@@ -121,6 +136,7 @@ if [ "$OS" == "darwin" ]; then
 fi
 
 echo "Installing to $INSTALL_DIR..."
+[ -d "$INSTALL_DIR" ] || mkdir -p "$INSTALL_DIR" 2>/dev/null || sudo mkdir -p "$INSTALL_DIR"
 if [ -w "$INSTALL_DIR" ]; then
     install -m 0755 "$TMP_BINARY" "$INSTALL_DIR/$BINARY_NAME"
 else
@@ -129,7 +145,11 @@ fi
 
 echo "Successfully installed $BINARY_NAME to $INSTALL_DIR/$BINARY_NAME"
 
-echo "Please run '$BINARY_NAME login --server $SERVER_URL' to authenticate."
+case ":$PATH:" in
+    *":$INSTALL_DIR:"*) COMMAND="$BINARY_NAME" ;;
+    *) COMMAND="'$INSTALL_DIR/$BINARY_NAME'" ;;
+esac
+echo "Please run this to authenticate: $COMMAND login --server '$SERVER_URL'"
 
 echo "Installation complete!"
 `
@@ -140,4 +160,57 @@ func (h *Handler) GetInstallScript(c *gin.Context) {
 	c.Header("Content-Type", "text/x-shellscript")
 	c.Header("Cache-Control", "public, max-age=300")
 	c.String(http.StatusOK, installScript)
+}
+
+// It runs through Invoke-Expression, so the outer block keeps its settings out of
+// the user's session.
+const windowsInstallScript = `& {
+    $ErrorActionPreference = 'Stop'
+    $ProgressPreference = 'SilentlyContinue' # Drawing progress slows downloads in Windows PowerShell.
+
+    $server = if ($env:JOTIST_SERVER_URL) { $env:JOTIST_SERVER_URL.TrimEnd('/') } else { 'http://localhost:8080' }
+    if ($server -notmatch '^https?://') { throw 'JOTIST_SERVER_URL must begin with http:// or https://' }
+
+    $folder = if ($env:JOTIST_INSTALL_DIR) { $env:JOTIST_INSTALL_DIR } else { "$env:LOCALAPPDATA\Programs\Jotist" }
+    $program = Join-Path $folder 'jotist.exe'
+    New-Item -ItemType Directory -Force $folder | Out-Null
+
+    Write-Host "Downloading the CLI from $server..."
+    try {
+        $download = Invoke-WebRequest -UseBasicParsing -PassThru -Uri "$server/api/v1/cli/download?os=windows&arch=amd64" -OutFile "$program.new"
+        if ("$($download.Headers['Content-Type'])" -like 'text/*') { throw "$server sent a web page instead of the program. Check the address." }
+        try { Move-Item -Force -LiteralPath "$program.new" $program } catch {
+            throw "Could not replace $program. Stop any jotist command that is still running and try again. $_"
+        }
+    } finally {
+        Remove-Item -LiteralPath "$program.new" -ErrorAction SilentlyContinue
+    }
+
+    # A folder you chose yourself is yours to add to the PATH.
+    $command = "& '$($program -replace "'", "''")'"
+    if (-not $env:JOTIST_INSTALL_DIR) {
+        $command = 'jotist'
+        # Only the registry gives the PATH as it was saved, with entries such as
+        # %JAVA_HOME%\bin. Saving the expanded one would freeze them.
+        $settings = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+        $saved = "$($settings.GetValue('Path', '', 'DoNotExpandEnvironmentNames'))".TrimEnd(';')
+        if (([Environment]::ExpandEnvironmentVariables($saved) -split ';') -notcontains $folder) {
+            $settings.SetValue('Path', "$saved;$folder".TrimStart(';'), 'ExpandString')
+            # Removing a variable, even one that does not exist, tells open programs to reload.
+            [Environment]::SetEnvironmentVariable('JotistPathChanged', [NullString]::Value, 'User')
+        }
+        if (($env:Path -split ';') -notcontains $folder) { $env:Path += ";$folder" }
+    }
+
+    Write-Host "Installed $program"
+    Write-Host "Please run this to authenticate: $command login --server '$server'"
+}
+`
+
+// GetWindowsInstallScript serves the PowerShell installation script
+// GET /install.ps1
+func (h *Handler) GetWindowsInstallScript(c *gin.Context) {
+	c.Header("Content-Type", "text/plain; charset=utf-8")
+	c.Header("Cache-Control", "public, max-age=300")
+	c.String(http.StatusOK, windowsInstallScript)
 }

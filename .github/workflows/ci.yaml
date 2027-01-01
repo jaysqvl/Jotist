@@ -181,6 +181,57 @@ jobs:
             web/frontend/test-results/
           retention-days: 14
 
+  cli:
+    name: CLI on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test the CLI
+        run: go test -count=1 ./internal/cli
+      - name: Test the installer
+        run: go test -count=1 -run Install ./internal/api
+      - name: Run the watcher as a service and read its log
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          function jotist { if ($IsWindows) { ./jotist.exe @args } else { sudo ./jotist.exe @args } }
+          go build -o jotist.exe ./cmd/jotist-cli
+          $folder = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP Recordings)
+          jotist install $folder
+          if ($IsWindows) {
+            $program = (Get-CimInstance Win32_Service -Filter "Name='jotist-watcher'").PathName
+            if ($program -notlike "*$env:ProgramFiles\Jotist\jotist.exe*") { throw "The service runs $program" }
+          }
+          jotist start
+          $watching = $false
+          for ($try = 0; -not $watching -and $try -lt 20; $try++) {
+            # Reading the log takes no administrator rights.
+            $logs = Start-Process ./jotist.exe logs -RedirectStandardOutput logs.txt -PassThru
+            Start-Sleep 2
+            Stop-Process -InputObject $logs -ErrorAction Ignore
+            $logs.WaitForExit()
+            $watching = Select-String -Quiet 'Watching .*Recordings' logs.txt
+          }
+          Get-Content logs.txt
+          if (-not $watching) { throw 'The log does not show the watcher.' }
+          jotist uninstall
+          Start-Sleep 2
+          if ($IsWindows) {
+            if (Get-Service jotist-watcher -ErrorAction Ignore) { throw 'The service is still installed.' }
+            if (Test-Path "$env:ProgramFiles\Jotist") { throw 'The service left files behind.' }
+          } elseif (ps -axo args | Select-String 'jotist.exe service-run') { throw 'The watcher is still running.' }
+
   images:
     name: Image qualification
     uses: ./.github/workflows/image-validation.yml
@@ -196,7 +247,7 @@ jobs:
   required:
     name: Required checks
     if: always()
-    needs: [build, python-adapter-envs, python-imports, browser, images]
+    needs: [build, python-adapter-envs, python-imports, browser, cli, images]
     runs-on: ubuntu-latest
     steps:
       - name: Require every validation gate

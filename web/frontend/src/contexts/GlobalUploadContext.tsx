@@ -6,7 +6,7 @@ import {
     type PropsWithChildren,
 } from "react";
 import { useLocation } from "react-router-dom";
-import { useAudioUpload, useMultiTrackUpload } from "@/features/transcription/hooks/useAudioFiles";
+import { useAudioUpload, useLeaveCLITab, useMultiTrackUpload } from "@/features/transcription/hooks/useAudioFiles";
 import { useToast } from "@/components/ui/toast";
 import { MultiTrackUploadDialog } from "@/features/transcription/components/MultiTrackUploadDialog";
 
@@ -55,6 +55,7 @@ export function GlobalUploadProvider({ children }: PropsWithChildren) {
     const { mutateAsync: uploadMultiTrack } = useMultiTrackUpload();
     const { toast } = useToast();
     const location = useLocation();
+    const leaveCLITab = useLeaveCLITab();
 
     // Check if we're on the dashboard (home page)
     const isOnDashboard = location.pathname === "/" || location.pathname === "";
@@ -85,6 +86,7 @@ export function GlobalUploadProvider({ children }: PropsWithChildren) {
 
             if (processedFiles.length === 0) return;
 
+            leaveCLITab();
             setIsUploading(true);
 
             // If on dashboard, use progress bar; otherwise use toasts
@@ -181,11 +183,12 @@ export function GlobalUploadProvider({ children }: PropsWithChildren) {
                 setTimeout(() => setUploadProgress([]), 3000);
             }
         },
-        [isOnDashboard, uploadFile, toast]
+        [isOnDashboard, uploadFile, toast, leaveCLITab]
     );
 
     const handleMultiTrackUpload = useCallback(
         async (files: File[], aupFile: File, title: string) => {
+            leaveCLITab();
             setIsUploading(true);
 
             if (isOnDashboard) {
@@ -259,7 +262,7 @@ export function GlobalUploadProvider({ children }: PropsWithChildren) {
                 setIsUploading(false);
             }
         },
-        [isOnDashboard, uploadMultiTrack, toast]
+        [isOnDashboard, uploadMultiTrack, toast, leaveCLITab]
     );
 
     const openMultiTrackDialog = useCallback(() => {

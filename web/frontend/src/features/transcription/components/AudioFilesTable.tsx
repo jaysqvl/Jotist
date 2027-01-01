@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
+import { Fragment, useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useInView } from "react-intersection-observer";
 import {
 	Loader2,
@@ -10,6 +11,9 @@ import {
 	Check,
 	AlertCircle,
 	Clock,
+	AudioLines,
+	Globe,
+	Terminal,
 	X
 } from "lucide-react";
 import { WandAdvancedIcon } from "@/components/icons/WandAdvancedIcon";
@@ -34,12 +38,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TranscriptionConfigDialog } from "@/components/transcription/TranscriptionConfigDialog";
 import type { WhisperXParams } from "@/features/transcription/types";
 import { TranscribeDDialog } from "@/components/TranscribeDDialog";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { useAudioListInfinite, type AudioFile } from "@/features/transcription/hooks/useAudioFiles";
+import { useAudioList, useAudioListInfinite, type AudioFile, type CLIActivity } from "@/features/transcription/hooks/useAudioFiles";
 import { useTranscriptionEvents } from "@/features/transcription/hooks/useTranscriptionEvents";
 import type { RunSubmissionOptions } from "@/features/transcription/hooks/recoveryPolicy";
 import { buildImmediateRunRequest } from "@/features/transcription/hooks/transcriptionQueue";
@@ -56,9 +61,35 @@ import { useSwipeHint } from "@/hooks/use-swipe-hint";
 
 
 
+// Every recording is in either Web or CLI, and All recordings is both together.
+const VIEWS = {
+	web: { label: "Web", icon: Globe, noun: "web recordings", source: "web", sortBy: "created_at" },
+	cli: { label: "CLI", icon: Terminal, noun: "CLI recordings", source: "cli", sortBy: "cli_activity" },
+	all: { label: <>All<span className="max-sm:hidden"> recordings</span></>, icon: AudioLines, noun: "recordings", source: undefined, sortBy: "created_at" },
+} as const;
+type View = keyof typeof VIEWS;
+
 interface AudioFilesTableProps {
 	refreshTrigger?: number; // Optional now, kept for compatibility during refactor
 	onTranscribe?: (jobId: string) => void;
+}
+
+// Scripts may not name their device, so the address it connected from stands in.
+function CLISource({ activity, view }: { activity: CLIActivity[]; view: View }) {
+	const everything = activity.map(({ device, address }) =>
+		device && address ? `${device} (${address})` : device || address || "Unnamed device");
+	return (
+		<span className="max-w-full truncate" title={everything.join(", ")}>
+			{view !== "cli" && "CLI · "}
+			{activity.map(({ device, address }, index) => (
+				<Fragment key={device}>
+					{index > 0 && ", "}
+					{device || address || "Unnamed device"}
+					{view === "cli" && device && address && <span className="max-sm:hidden"> ({address})</span>}
+				</Fragment>
+			))}
+		</span>
+	);
 }
 
 export const AudioFilesTable = memo(function AudioFilesTable({
@@ -70,9 +101,16 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 	const { shouldShowHint, markHintShown } = useSwipeHint();
 
 	// Table State
-	const sorting = [
-		{ id: "created_at", desc: true }
-	];
+	const [searchParams, setSearchParams] = useSearchParams();
+	const requestedView = searchParams.get("view");
+	const view: View = requestedView === "cli" || requestedView === "all" ? requestedView : "web";
+	const setView = (next: string) => {
+		const params = new URLSearchParams(searchParams);
+		if (next === "web") params.delete("view");
+		else params.set("view", next);
+		setSearchParams(params, { replace: true });
+	};
+	const { noun, source, sortBy } = VIEWS[view];
 	const [globalFilter, setGlobalFilter] = useState("");
 
 	// Query
@@ -80,15 +118,29 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 		data: infiniteData,
 		fetchNextPage,
 		hasNextPage,
+		isFetching,
 		isFetchingNextPage,
-		isLoading: queryLoading,
-		refetch
+		isError,
+		isLoading: queryLoading
 	} = useAudioListInfinite({
 		limit: 20, // Fetch 20 items per page
 		search: globalFilter,
-		sortBy: sorting[0]?.id,
-		sortOrder: sorting[0]?.desc ? 'desc' : 'asc'
+		sortBy,
+		sortOrder: 'desc',
+		source
 	});
+
+	// Counts follow the search, so they also show which tab has the matches.
+	const countOnly = { page: 1, limit: 0, search: globalFilter };
+	const totals: Record<View, number | undefined> = {
+		all: useAudioList(countOnly).data?.pagination.total,
+		web: useAudioList({ ...countOnly, source: "web" }).data?.pagination.total,
+		cli: useAudioList({ ...countOnly, source: "cli" }).data?.pagination.total,
+	};
+
+	// The counts and the other tabs are separate queries, so refresh them together.
+	const queryClient = useQueryClient();
+	const refetch = useCallback(() => queryClient.invalidateQueries({ queryKey: ["audioFiles"] }), [queryClient]);
 
 	// Get active jobs for real-time monitoring
 	const activeJobs = useMemo(() => {
@@ -118,6 +170,16 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 		}
 	}, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+	// The CLI and other browsers add recordings and start work too, and the list itself
+	// is not polled.
+	const activeRecordings = activityQuery.data?.recordings.map((entry) => entry.recording_id).sort().join();
+	const librarySize = useAudioList({ page: 1, limit: 0, search: "" }, 5000).data?.pagination.total;
+	const known = useRef<(string | number | undefined)[]>([]);
+	useEffect(() => {
+		const current = [activeRecordings, librarySize];
+		if (known.current.some((value, index) => value !== undefined && value !== current[index])) refetch();
+		known.current = current;
+	}, [activeRecordings, librarySize, refetch]);
 
 	// Local state for UI
 
@@ -130,11 +192,23 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 	const isSwipingRef = useRef(false);
 	const suppressClickUntil = useRef(0);
 
+	// Bulk actions must not reach recordings that are no longer in sight: another tab or
+	// a search hides them, and the CLI can move one to its own tab at any time.
+	useEffect(() => setRowSelection({}), [view]);
+	useEffect(() => {
+		const listed = new Set(data.map(({ id }) => id));
+		setRowSelection((selected) => {
+			const kept = Object.entries(selected).filter(([id]) => listed.has(id));
+			return kept.length === Object.keys(selected).length ? selected : Object.fromEntries(kept);
+		});
+	}, [data]);
+
 	// Threshold to cancel long-press (in pixels)
 	const LONG_PRESS_CANCEL_THRESHOLD = 10;
 
 	const handleAudioClick = useCallback((audioId: string) => {
-		navigate(`/audio/${audioId}`);
+		// The logo on the recording's page returns to this tab.
+		navigate(`/audio/${audioId}`, { state: { list: window.location.search } });
 	}, [navigate]);
 
 	const toggleSelection = useCallback((id: string) => {
@@ -230,6 +304,9 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 
 	const [bulkActionLoading, setBulkActionLoading] = useState(false);
 	const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+	useEffect(() => {
+		if (Object.keys(rowSelection).length === 0) setBulkDeleteDialogOpen(false);
+	}, [rowSelection]);
 	// data state removed
 	// loading state removed
 	// totalItems derived from query
@@ -545,20 +622,20 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 		}
 	}, [rowSelection, getAuthHeaders, refetch]);
 
-	// Modified handlers to support bulk actions
+	// A row's own buttons name one recording. The bulk buttons name none and use the selection.
 	const onStartTranscribe = (params: WhisperXParams) => {
-		if (Object.keys(rowSelection).length > 0) {
-			handleBulkTranscribe(params);
-		} else {
+		if (selectedJobId) {
 			handleStartTranscription(params);
+		} else {
+			handleBulkTranscribe(params);
 		}
 	};
 
 	const onStartTranscribeWithProfile = (params: WhisperXParams, profileId?: string, _profileName?: string, options?: RunSubmissionOptions) => {
-		if (Object.keys(rowSelection).length > 0) {
-			handleBulkTranscribe(params, profileId, options);
-		} else {
+		if (selectedJobId) {
 			handleStartTranscriptionWithProfile(params, profileId, options);
+		} else {
+			handleBulkTranscribe(params, profileId, options);
 		}
 	};
 
@@ -719,6 +796,17 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 		});
 	}, []);
 
+	const formatRequestTime = (dateString: string) => {
+		const date = new Date(dateString);
+		return date.toLocaleString("en-US", {
+			year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+			month: "short",
+			day: "numeric",
+			hour: "numeric",
+			minute: "2-digit",
+		});
+	};
+
 
 
 
@@ -734,11 +822,31 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 
 	// RENDER: Floating Row List (Premium UI)
 	return (
-		<div className="space-y-6">
+		<Tabs value={view} onValueChange={setView} className="gap-6">
 			{/* Toolbar */}
 			<div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+				<TabsList aria-label="Recordings to show" className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1 sm:w-fit">
+					{(Object.keys(VIEWS) as View[]).map((key) => {
+						const { label, icon: Icon } = VIEWS[key];
+						return (
+							<TabsTrigger
+								key={key}
+								value={key}
+								className={cn(
+									"rounded-lg text-gray-600 hover:text-[var(--text-primary)] dark:text-gray-400 dark:hover:text-[var(--text-primary)] sm:gap-2 sm:px-3",
+									"data-[state=active]:bg-brand-50 data-[state=active]:text-brand-700 data-[state=active]:shadow-none",
+									"dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-brand-900 dark:data-[state=active]:text-brand-300"
+								)}
+							>
+								<Icon aria-hidden="true" className="max-[360px]:hidden" />
+								<span>{label}</span>
+								<span className="min-w-[1ch] text-xs font-normal tabular-nums">{totals[key]}</span>
+							</TabsTrigger>
+						);
+					})}
+				</TabsList>
 				<DebouncedSearchInput
-					placeholder="Search recordings..."
+					placeholder={`Search ${noun}...`}
 					value={globalFilter ?? ""}
 					onChange={(value) => setGlobalFilter(String(value))}
 					className="w-full sm:w-80 shadow-sm border-transparent focus:border-[var(--brand-solid)] bg-white dark:bg-zinc-900"
@@ -746,21 +854,38 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 			</div>
 
 			{/* List Container */}
-			<div className="space-y-3 min-h-[300px] pb-24">
+			<TabsContent value={view} className="space-y-3 min-h-[300px] pb-24">
 				{loading ? (
 					// Skeleton Loaders
 					Array.from({ length: 5 }).map((_, i) => (
 						<div key={i} className="h-20 w-full bg-[var(--bg-card)] rounded-xl animate-pulse" />
 					))
+				) : isError && data.length === 0 ? (
+					<div role="alert" className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-[var(--border-subtle)] rounded-xl bg-[var(--bg-card)]/50">
+						<h3 className="text-lg font-medium text-[var(--text-primary)]">Could not load your recordings</h3>
+						<p className="text-[var(--text-secondary)] max-w-sm mt-2">They are still on the server. Check that it is running, then try again.</p>
+						<Button variant="outline" className="mt-4" disabled={isFetching} onClick={() => refetch()}>Try again</Button>
+					</div>
 				) : data.length === 0 ? (
 					<div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-[var(--border-subtle)] rounded-xl bg-[var(--bg-card)]/50">
 						<div className="p-4 bg-[var(--bg-main)] rounded-full mb-4">
 							<Music className="h-8 w-8 text-[var(--text-tertiary)]" />
 						</div>
-						<h3 className="text-lg font-medium text-[var(--text-primary)]">No recordings found</h3>
+						<h3 className="text-lg font-medium text-[var(--text-primary)]">
+							{globalFilter ? "No matches" : `No ${noun} yet`}
+						</h3>
 						<p className="text-[var(--text-secondary)] max-w-sm mt-2">
-							Upload an audio file or start a recording to get started.
+							{globalFilter
+								? `No ${noun} match your search.`
+								: view === "cli"
+									? <>Recordings you add or transcribe with the <code>jotist</code> command will appear here.</>
+									: "Upload an audio file or start a recording to get started."}
 						</p>
+						{view === "cli" && !globalFilter && (
+							<Button variant="outline" asChild className="mt-4">
+								<Link to="/settings?tab=cli">Set up the CLI</Link>
+							</Button>
+						)}
 					</div>
 				) : (
 					<div className="space-y-3">
@@ -779,7 +904,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 							>
 								<div
 									className={cn(
-										"group relative flex justify-between items-center p-4",
+										"group relative flex justify-between items-center gap-3 p-4",
 										"bg-[var(--bg-card)] rounded-xl border border-[var(--border-subtle)]",
 										"shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer select-none",
 										rowSelection[file.id as keyof typeof rowSelection] && "border-[var(--brand-solid)] ring-1 ring-[var(--brand-solid)]/10 bg-brand-50 dark:bg-brand-950"
@@ -795,7 +920,9 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 									<div className="flex items-center gap-4 min-w-0 transition-[padding] duration-200">
 										{/* Icon (Tinted Pastel Square) - Lighter Shade */}
 										<div className="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl bg-[#F4F2FF] text-[#6356E5] transition-opacity duration-200">
-											<FileAudio className="h-6 w-6" strokeWidth={2} />
+											{file.cli_activity?.length
+												? <Terminal className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+												: <FileAudio className="h-6 w-6" strokeWidth={2} aria-hidden="true" />}
 										</div>
 
 										{/* Text */}
@@ -803,8 +930,11 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 											<h4 className="font-normal text-gray-900 dark:text-gray-100 truncate text-lg leading-tight group-hover:text-[#6356E5] transition-colors">
 												{file.title || getFileName(file.audio_path)}
 											</h4>
-											<div className="flex items-center gap-1.5 mt-1 text-sm text-gray-500">
-												{formatDate(file.created_at)}
+											<div className="flex flex-wrap items-center gap-x-3 mt-1 text-sm text-gray-500 dark:text-gray-400">
+												{view === "cli" && file.cli_activity?.length
+													? <span title="Latest CLI request">{formatRequestTime(file.cli_activity[0].last_request_at)}</span>
+													: formatDate(file.created_at)}
+												{!!file.cli_activity?.length && <CLISource activity={file.cli_activity} view={view} />}
 											</div>
 										</div>
 									</div>
@@ -889,7 +1019,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 						))}
 					</div>
 				)}
-			</div>
+			</TabsContent>
 
 			{/* Floating Bulk Actions Pill */}
 			{Object.keys(rowSelection).length > 0 && (
@@ -910,7 +1040,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<Button
 									variant="ghost"
 									size="icon"
-									onClick={() => setTranscribeDDialogOpen(true)}
+									onClick={() => { setSelectedJobId(null); setTranscribeDDialogOpen(true); }}
 									disabled={bulkActionLoading}
 									className="h-9 w-9 rounded-full hover:bg-[var(--brand-light)] hover:text-[var(--brand-solid)] transition-colors"
 								>
@@ -926,7 +1056,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<Button
 									variant="ghost"
 									size="icon"
-									onClick={() => setConfigDialogOpen(true)}
+									onClick={() => { setSelectedJobId(null); setConfigDialogOpen(true); }}
 									disabled={bulkActionLoading}
 									className="h-9 w-9 rounded-full hover:bg-[var(--brand-light)] hover:text-[var(--brand-solid)] transition-colors"
 								>
@@ -1095,7 +1225,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 			{activeJobs.map(job => (
 				<JobStatusMonitor key={job.id} jobId={job.id} />
 			))}
-		</div >
+		</Tabs>
 	);
 });
 

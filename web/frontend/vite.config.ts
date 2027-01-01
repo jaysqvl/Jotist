@@ -95,6 +95,10 @@ export default defineConfig({
       '/install-cli.sh': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+      },
+      '/install.ps1': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
       }
     }
   },

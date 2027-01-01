@@ -109,6 +109,7 @@ func (h *Handler) QueueTranscriptionRun(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to queue transcription run"})
 		return
 	}
+	recordCLIActivity(c, jobID)
 	c.JSON(http.StatusCreated, transcriptionQueueEnvelope(jobID, items))
 }
 

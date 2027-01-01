@@ -692,6 +692,11 @@ func (h *Handler) ListTranscriptionJobs(c *gin.Context) {
 	sortOrder := c.Query("sort_order")
 	searchQuery := c.Query("q")
 	updatedAfterStr := c.Query("updated_after")
+	source := c.Query("source")
+	if source != "" && source != "web" && source != "cli" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "source must be web or cli"})
+		return
+	}
 
 	var updatedAfter *time.Time
 	if updatedAfterStr != "" {
@@ -700,19 +705,24 @@ func (h *Handler) ListTranscriptionJobs(c *gin.Context) {
 		}
 	}
 
-	jobs, total, err := h.jobRepo.ListWithParams(c.Request.Context(), offset, limit, sortBy, sortOrder, searchQuery, updatedAfter)
+	jobs, total, err := h.jobRepo.ListWithParams(c.Request.Context(), offset, limit, sortBy, sortOrder, searchQuery, updatedAfter, source)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list jobs"})
 		return
 	}
 
+	// A limit of 0 asks for the total alone.
+	var pages int64
+	if limit > 0 {
+		pages = (total + int64(limit) - 1) / int64(limit)
+	}
 	c.JSON(http.StatusOK, recordingListResponse{
 		Jobs: jobs,
 		Pagination: recordingPagination{
 			Page:  page,
 			Limit: limit,
 			Total: total,
-			Pages: (total + int64(limit) - 1) / int64(limit),
+			Pages: pages,
 		},
 	})
 }
@@ -769,6 +779,7 @@ func (h *Handler) StartTranscription(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to enqueue job"})
 		return
 	}
+	recordCLIActivity(c, jobID)
 
 	// Log job started
 	params := make(map[string]any)
@@ -2425,6 +2436,7 @@ func (h *Handler) DownloadFromYouTube(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save transcription record"})
 		return
 	}
+	recordCLIActivity(c, job.ID)
 
 	c.JSON(http.StatusOK, job)
 }

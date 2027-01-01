@@ -19,6 +19,7 @@ import (
 
 	"github.com/jaysqvl/Jotist/internal/database"
 	"github.com/jaysqvl/Jotist/internal/models"
+	"github.com/jaysqvl/Jotist/internal/repository"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -40,6 +41,7 @@ const (
 type createUploadSessionRequest struct {
 	Kind           models.UploadSessionKind `json:"kind" validate:"required" enum:"audio,video,quick,multitrack,submit"`
 	Title          string                   `json:"title" required:"false"`
+	ProfileID      string                   `json:"profile_id" required:"false" doc:"Saved profile to start when a submit upload completes. It takes precedence over parameters."`
 	ProfileName    string                   `json:"profile_name" required:"false"`
 	ParametersJSON json.RawMessage          `json:"parameters,omitempty"`
 	Files          []uploadSessionFileInput `json:"files" validate:"required" minItems:"1" nullable:"false"`
@@ -65,6 +67,7 @@ type uploadSessionResponse struct {
 	Status    models.UploadSessionStatus `json:"status"`
 	ChunkSize int64                      `json:"chunk_size"`
 	ExpiresAt time.Time                  `json:"expires_at"`
+	ProfileID *string                    `json:"profile_id,omitempty"`
 	ResultID  *string                    `json:"result_id,omitempty"`
 	Files     []uploadSessionFileStatus  `json:"files"`
 }
@@ -92,6 +95,16 @@ func (h *Handler) CreateUploadSession(c *gin.Context) {
 	if err := validateUploadSessionRequest(req, h.config.UploadChunkSizeBytes, h.maxUploadBytes()); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	// Reject an unusable profile before the caller sends the whole file.
+	var profileID *string
+	if v := strings.TrimSpace(req.ProfileID); v != "" {
+		if _, err := h.loadSubmitProfile(c.Request.Context(), v); err != nil {
+			writeUploadFinalizeError(c, err)
+			return
+		}
+		profileID = &v
 	}
 
 	// Serialize admission so concurrent callers cannot all observe capacity
@@ -159,6 +172,7 @@ func (h *Handler) CreateUploadSession(c *gin.Context) {
 		Status:         models.UploadSessionActive,
 		TokenHash:      tokenHash,
 		Title:          title,
+		ProfileID:      profileID,
 		ProfileName:    profileName,
 		ParametersJSON: paramsJSON,
 		ChunkSize:      h.config.UploadChunkSizeBytes,
@@ -380,12 +394,7 @@ func (h *Handler) CompleteUploadSession(c *gin.Context) {
 
 	result, err := h.finalizeAssembledUpload(c, session, assembledFiles)
 	if err != nil {
-		var invalidParams invalidUploadParametersError
-		if errors.As(err, &invalidParams) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		writeUploadFinalizeError(c, err)
 		return
 	}
 
@@ -393,6 +402,18 @@ func (h *Handler) CompleteUploadSession(c *gin.Context) {
 
 	_ = os.RemoveAll(h.uploadSessionRoot(session.ID))
 	c.JSON(http.StatusOK, result)
+}
+
+func writeUploadFinalizeError(c *gin.Context, err error) {
+	status := http.StatusInternalServerError
+	var invalidParams invalidUploadParametersError
+	switch {
+	case errors.As(err, &invalidParams):
+		status = http.StatusBadRequest
+	case errors.Is(err, repository.ErrAdaptiveConflict):
+		status = http.StatusConflict
+	}
+	c.JSON(status, gin.H{"error": err.Error()})
 }
 
 // CancelUploadSession cancels an active upload and removes staged chunks.
@@ -431,6 +452,9 @@ func validateUploadSessionRequest(req createUploadSessionRequest, chunkSize, max
 	}
 	if strings.TrimSpace(req.Title) != "" && len(req.Title) > maxUploadTitleLength {
 		return fmt.Errorf("Upload title is too long")
+	}
+	if strings.TrimSpace(req.ProfileID) != "" && req.Kind != models.UploadKindSubmit {
+		return fmt.Errorf("profile_id is only supported for submit uploads")
 	}
 	if strings.TrimSpace(req.ProfileName) != "" && len(req.ProfileName) > maxUploadProfileLength {
 		return fmt.Errorf("Profile name is too long")
@@ -564,6 +588,7 @@ func buildUploadSessionResponse(session models.UploadSession) uploadSessionRespo
 		Status:    session.Status,
 		ChunkSize: session.ChunkSize,
 		ExpiresAt: session.ExpiresAt,
+		ProfileID: session.ProfileID,
 		ResultID:  session.ResultID,
 		Files:     files,
 	}

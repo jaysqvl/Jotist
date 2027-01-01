@@ -120,7 +120,7 @@ type JobRepository interface {
 	FindWithAssociations(ctx context.Context, id string) (*models.TranscriptionJob, error)
 	FindActiveTrackJobs(ctx context.Context, parentJobID string) ([]models.TranscriptionJob, error)
 	FindLatestCompletedExecution(ctx context.Context, jobID string) (*models.TranscriptionJobExecution, error)
-	ListWithParams(ctx context.Context, offset, limit int, sortBy, sortOrder, searchQuery string, updatedAfter *time.Time) ([]models.TranscriptionJob, int64, error)
+	ListWithParams(ctx context.Context, offset, limit int, sortBy, sortOrder, searchQuery string, updatedAfter *time.Time, source string) ([]models.TranscriptionJob, int64, error)
 	ListByUser(ctx context.Context, userID uint, offset, limit int) ([]models.TranscriptionJob, int64, error)
 	UpdateTranscript(ctx context.Context, jobID string, transcript string) error
 	CreateExecution(ctx context.Context, execution *models.TranscriptionJobExecution) error
@@ -161,7 +161,7 @@ func (r *jobRepository) FindWithAssociations(ctx context.Context, id string) (*m
 	return &job, nil
 }
 
-func (r *jobRepository) ListWithParams(ctx context.Context, offset, limit int, sortBy, sortOrder, searchQuery string, updatedAfter *time.Time) ([]models.TranscriptionJob, int64, error) {
+func (r *jobRepository) ListWithParams(ctx context.Context, offset, limit int, sortBy, sortOrder, searchQuery string, updatedAfter *time.Time, source string) ([]models.TranscriptionJob, int64, error) {
 	var jobs []models.TranscriptionJob
 	var count int64
 
@@ -178,6 +178,17 @@ func (r *jobRepository) ListWithParams(ctx context.Context, offset, limit int, s
 		db = db.Where("title LIKE ? OR audio_path LIKE ?", search, search)
 	}
 
+	// Every recording is in exactly one of the two sources: the CLI worked on it,
+	// or it did not and counts as a web recording. Deleting a recording removes its
+	// stamps, so delta sync reports deletions to both.
+	const usedByCLI = "EXISTS (SELECT 1 FROM cli_activities WHERE transcription_job_id = transcription_jobs.id)"
+	switch source {
+	case "cli":
+		db = db.Where("deleted_at IS NOT NULL OR " + usedByCLI)
+	case "web":
+		db = db.Where("deleted_at IS NOT NULL OR NOT " + usedByCLI)
+	}
+
 	// Count total matching records
 	if err := db.Count(&count).Error; err != nil {
 		return nil, 0, err
@@ -186,7 +197,9 @@ func (r *jobRepository) ListWithParams(ctx context.Context, offset, limit int, s
 	db = db.Order(normalizeJobListSort(sortBy, sortOrder))
 
 	// Apply pagination
-	err := db.Offset(offset).Limit(limit).Find(&jobs).Error
+	err := db.Preload("CLIActivity", func(tx *gorm.DB) *gorm.DB {
+		return tx.Order("last_request_at DESC")
+	}).Offset(offset).Limit(limit).Find(&jobs).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -196,13 +209,14 @@ func (r *jobRepository) ListWithParams(ctx context.Context, offset, limit int, s
 
 func normalizeJobListSort(sortBy, sortOrder string) string {
 	columns := map[string]string{
-		"":           "created_at",
-		"id":         "id",
-		"title":      "title",
-		"status":     "status",
-		"audio_path": "audio_path",
-		"created_at": "created_at",
-		"updated_at": "updated_at",
+		"":             "created_at",
+		"id":           "id",
+		"title":        "title",
+		"status":       "status",
+		"audio_path":   "audio_path",
+		"created_at":   "created_at",
+		"updated_at":   "updated_at",
+		"cli_activity": "(SELECT MAX(last_request_at) FROM cli_activities WHERE transcription_job_id = transcription_jobs.id)",
 	}
 
 	column, ok := columns[strings.ToLower(strings.TrimSpace(sortBy))]

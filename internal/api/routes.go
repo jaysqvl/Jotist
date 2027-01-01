@@ -35,6 +35,7 @@ func registerRoutes(router *gin.Engine, handler *Handler, authService *auth.Auth
 	// CLI install script alias (root level for easier access)
 	router.GET("/install.sh", handler.GetInstallScript)
 	router.GET("/install-cli.sh", handler.GetInstallScript)
+	router.GET("/install.ps1", handler.GetWindowsInstallScript)
 
 	// API v1 routes
 	v1 := root.group("/api/v1")
