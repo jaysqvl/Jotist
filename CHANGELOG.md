@@ -1,5 +1,33 @@
 # Changelog
 
+## [3.4.0](https://github.com/jaysqvl/Jotist/compare/v3.3.0...v3.4.0) (2027-01-01)
+
+
+### Features
+
+- Transcribe from another machine with `jotist transcribe FILE`. It uploads the recording, runs it on your server and prints the transcript. Repeat an interrupted command to continue it.
+- Find recordings from the CLI in their own **CLI** tab on the home page, with the computer that sent them. **Web** has the rest, and **All recordings** shows both.
+- Use the CLI and its folder watcher on Windows, macOS and Linux. Each installs with one command from **Settings → CLI**.
+- Choose a model by its profile: `jotist profiles list` shows your profiles, `--profile NAME` uses one, and `jotist profiles default NAME` changes the default.
+
+### Bug Fixes
+
+- Stopping the server during a transcription no longer hangs. The run is marked interrupted and can be resumed.
+- The Transcribe buttons of a recording act on that recording, even while others are selected.
+- Form controls no longer animate when your system asks for reduced motion.
+
+### Security
+
+- Build with Go 1.26.12, and update React Router, Vite and other dependencies with recent security fixes.
+
+### Upgrading
+
+- Update the CLI from **Settings → CLI** to get the new commands. Older CLIs keep working.
+- If you use the folder watcher, restart it after the update with `sudo jotist stop` and `sudo jotist start`. Its log is now `/var/log/jotist-service.log`.
+- Recordings that the CLI sent to an older server stay under **Web**.
+
+See [CLI controls](https://github.com/jaysqvl/Jotist/blob/v3.4.0/docs/cli-controls.md) for all commands.
+
 ## [3.3.0](https://github.com/jaysqvl/Jotist/compare/v3.2.1...v3.3.0) (2026-11-19)
 
 
