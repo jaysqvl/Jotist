@@ -6,10 +6,19 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jaysqvl/Jotist/pkg/logger"
 )
+
+// Like the server, set up the log before any broadcaster writes to it.
+func TestMain(m *testing.M) {
+	logger.Init("error")
+	os.Exit(m.Run())
+}
 
 func TestBroadcaster(t *testing.T) {
 	b := NewBroadcaster()
@@ -109,5 +118,27 @@ func TestBroadcaster(t *testing.T) {
 	case <-handlerDone:
 	case <-time.After(5 * time.Second):
 		t.Fatal("SSE handler did not exit after client disconnected")
+	}
+}
+
+func TestStoppedBroadcasterReleasesSendersAndNewClients(t *testing.T) {
+	b := NewBroadcaster()
+	b.Shutdown()
+	<-b.Done()
+
+	status := make(chan int, 1)
+	go func() {
+		b.Broadcast("job", "job_update", nil)
+		response := httptest.NewRecorder()
+		b.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/events?job_id=job", nil))
+		status <- response.Code
+	}()
+	select {
+	case code := <-status:
+		if code != http.StatusServiceUnavailable {
+			t.Errorf("Expected status 503 from a stopping server, got %d", code)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("A stopped broadcaster still blocks its callers")
 	}
 }

@@ -4,8 +4,19 @@ package execution
 
 import (
 	"context"
+	"errors"
 	"time"
 )
+
+// ErrServerStopping is the cancellation cause of runs that were still active
+// when the server stopped. Nobody cancelled them, so they must stay resumable.
+var ErrServerStopping = errors.New("the server is stopping")
+
+// ServerStopping reports whether ctx ended because the server is stopping,
+// rather than because someone cancelled the run or its deadline passed.
+func ServerStopping(ctx context.Context) bool {
+	return errors.Is(context.Cause(ctx), ErrServerStopping)
+}
 
 type Binding struct {
 	JobID         string
@@ -28,7 +39,9 @@ func ForJob(ctx context.Context, jobID string) (Binding, bool) {
 }
 
 func RegisterExecution(ctx context.Context, jobID, executionID string) error {
-	if err := ctx.Err(); err != nil {
+	// A stopping server still registers the run it cuts off. Without that the
+	// queue could not tell that the run is saved and can be resumed.
+	if err := ctx.Err(); err != nil && !ServerStopping(ctx) {
 		return err
 	}
 	if binding, ok := ForJob(ctx, jobID); ok && binding.BindExecution != nil {

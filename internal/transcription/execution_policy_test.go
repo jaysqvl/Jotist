@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	executionctx "github.com/jaysqvl/Jotist/internal/execution"
 	"github.com/jaysqvl/Jotist/internal/models"
 	"github.com/jaysqvl/Jotist/internal/transcription/interfaces"
 	"github.com/stretchr/testify/require"
@@ -65,6 +66,13 @@ func TestRetryBackoffIsBoundedAndCancellable(t *testing.T) {
 }
 
 func TestScheduledStageRetryRemainsVisibleAndCancellationStopsInference(t *testing.T) {
+	t.Run("user cancellation", func(t *testing.T) { testStageCutOffDuringRetryPause(t, nil, models.RecoveryCancelled) })
+	t.Run("server stop", func(t *testing.T) {
+		testStageCutOffDuringRetryPause(t, executionctx.ErrServerStopping, models.RecoveryInterrupted)
+	})
+}
+
+func testStageCutOffDuringRetryPause(t *testing.T, cause error, want string) {
 	f := newStageTestFixture(t)
 	r := f.execution(t, RecoveryBatchManagement, false)
 	desc, rule, _ := adaptivePolicyFixture()
@@ -74,8 +82,8 @@ func TestScheduledStageRetryRemainsVisibleAndCancellationStopsInference(t *testi
 	adapter := newAdaptiveExecutionAdapter(t, "recognition", desc)
 	params := stageTestParams()
 	params["device"], params["precision"], params["batch_size"] = "cuda", "float16", 8
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx, cancel := context.WithCancelCause(context.Background())
+	defer cancel(nil)
 	result := make(chan error, 1)
 	var calls atomic.Int32
 	go func() {
@@ -97,7 +105,7 @@ func TestScheduledStageRetryRemainsVisibleAndCancellationStopsInference(t *testi
 		}
 		return false
 	}, 3*time.Second, 10*time.Millisecond)
-	cancel()
+	cancel(cause)
 	select {
 	case err := <-result:
 		require.ErrorIs(t, err, context.Canceled)
@@ -106,7 +114,7 @@ func TestScheduledStageRetryRemainsVisibleAndCancellationStopsInference(t *testi
 	}
 	require.Equal(t, int32(1), calls.Load(), "cancellation during backoff must prevent another inference attempt")
 	stage := f.stage(t, r.execution.ID, "recognition")
-	require.Equal(t, models.RecoveryCancelled, stage.State)
+	require.Equal(t, want, stage.State)
 	require.Len(t, stage.Attempts, 2)
-	require.Equal(t, models.RecoveryCancelled, stage.Attempts[1].State)
+	require.Equal(t, want, stage.Attempts[1].State)
 }

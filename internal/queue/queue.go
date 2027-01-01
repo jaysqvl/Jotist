@@ -98,7 +98,7 @@ func configuredWorkerCount(defaultWorkers int) int {
 
 // NewTaskQueue creates a queue with an explicit recording concurrency limit.
 func NewTaskQueue(defaultWorkers int, processor JobProcessor, jobRepo repository.JobRepository) *TaskQueue {
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancelCause(context.Background())
 	override, _ := strconv.Atoi(os.Getenv("QUEUE_WORKERS"))
 	return &TaskQueue{
 		workerCount:    configuredWorkerCount(defaultWorkers),
@@ -106,7 +106,7 @@ func NewTaskQueue(defaultWorkers int, processor JobProcessor, jobRepo repository
 		workersChanged: make(chan struct{}),
 		jobChannel:     make(chan queuedTask, 200),
 		ctx:            ctx,
-		cancel:         cancel,
+		cancel:         func() { cancel(execution.ErrServerStopping) },
 		processor:      processor,
 		runningJobs:    make(map[string]*RunningJob),
 		deletingJobs:   make(map[string]struct{}),
@@ -613,6 +613,9 @@ func (tq *TaskQueue) worker(id int) {
 			jobCtx = execution.WithBinding(jobCtx, execution.Binding{JobID: jobID, QueueItemID: task.QueueItemID, ExecutionID: task.ExecutionID, Deadline: deadline, BindExecution: func(ctx context.Context, id string) error {
 				tq.jobsMutex.Lock()
 				defer tq.jobsMutex.Unlock()
+				if execution.ServerStopping(ctx) {
+					ctx = context.WithoutCancel(ctx)
+				}
 				if err := ctx.Err(); err != nil {
 					return err
 				}
@@ -641,6 +644,7 @@ func (tq *TaskQueue) worker(id int) {
 			queueStatus := models.QueueStatusCompleted
 			queueError := ""
 			published := false
+			interrupted := false
 			if runningJob.ExecutionID != "" {
 				// A durable fenced outcome wins over a cancellation/deadline
 				// observed after publication but before processor cleanup returned.
@@ -658,8 +662,21 @@ func (tq *TaskQueue) worker(id int) {
 						if saved.ErrorMessage != nil {
 							queueError = *saved.ErrorMessage
 						}
+					default:
+						interrupted = tq.ctx.Err() != nil
 					}
 				}
+			}
+
+			// A run that the stopping server cut off keeps its saved state and its
+			// place in the queue. The next start marks it interrupted, so it can be
+			// resumed from its checkpoints.
+			if interrupted {
+				logger.Info("Run interrupted by server shutdown", "worker_id", id, "job_id", jobID, "execution_id", runningJob.ExecutionID)
+				delete(tq.runningJobs, jobID)
+				modelstorage.ProcessGate().ActivityChanged()
+				tq.jobsMutex.Unlock()
+				return
 			}
 
 			// Context cancellation takes precedence unless a versioned execution

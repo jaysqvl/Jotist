@@ -169,7 +169,9 @@ func (r *executionLifecycleRepository) RequestResume(ctx context.Context, jobID,
 			if err := tx.First(&item, "id = ? AND transcription_job_id = ? AND execution_id = ?", *execution.QueueItemID, jobID, id).Error; err != nil {
 				return err
 			}
-			if item.Status != models.QueueStatusFailed && item.Status != models.QueueStatusProcessing {
+			// The item is still pending when the server stopped before a worker
+			// took up an admitted resume.
+			if item.Status != models.QueueStatusFailed && item.Status != models.QueueStatusProcessing && item.Status != models.QueueStatusPending {
 				return ErrExecutionOwnership
 			}
 			item.Status = models.QueueStatusPending

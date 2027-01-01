@@ -160,6 +160,8 @@ The server holds an exclusive `<database path>.server.lock` lease. This supports
 
 On Linux, a verified clean shutdown or a changed boot/PID-namespace/PID-1 boundary supplies the current restart proof. An unclean restart inside the same process/container boundary can leave old workers unverified. In that case inference pauses while the UI remains accessible for inspection. Restart the container so its prior worker processes are terminated; a host-native deployment may require a host restart to establish a changed boundary. Do not remove the lease file to bypass this check. Broader multi-server coordination and independent orphan-process adoption are not implemented.
 
+Stopping the server does not cancel a run that is still active. The run ends as interrupted, keeps its finished checkpoints and can be resumed after the next start. Only a user's cancellation is final.
+
 The startup barrier runs before ordinary queue recovery and promotion. Interrupted executions remain visible and require explicit same-plan resume. The existing authenticated API exposes:
 
 - `GET /api/v1/transcription/:id/runs/:run_id/recovery`: actual stages/attempts, resume eligibility and reason, and available partial transcript. Older executions have no retroactive checkpoints.

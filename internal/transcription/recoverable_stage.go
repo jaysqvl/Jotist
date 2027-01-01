@@ -310,7 +310,7 @@ func runRecoverableStage[T any](ctx context.Context, recovery recoveryStageConte
 				state := models.RecoveryBlocked
 				code := "retry_backoff_failed"
 				if ctx.Err() != nil {
-					state, code = models.RecoveryCancelled, "cancelled"
+					state, code = cancelledStageOutcome(ctx)
 				}
 				_ = recovery.store.FailAttempt(cleanup, attempt.ID, recovery.execution.OwnerGeneration, state, code)
 				return zero, err
@@ -384,10 +384,11 @@ func runRecoverableStage[T any](ctx context.Context, recovery recoveryStageConte
 			if next != nil {
 				attempt.State = models.RecoveryRetryable
 			}
+			savedCode := lastCode
 			if lastCode == "cancelled" {
-				attempt.State = models.RecoveryCancelled
+				attempt.State, savedCode = cancelledStageOutcome(ctx)
 			}
-			if err := recovery.store.FailAttempt(cleanup, attempt.ID, recovery.execution.OwnerGeneration, attempt.State, lastCode); err != nil {
+			if err := recovery.store.FailAttempt(cleanup, attempt.ID, recovery.execution.OwnerGeneration, attempt.State, savedCode); err != nil {
 				return zero, err
 			}
 			recordStageObservation(cleanup, learning, recovery, stage, attempt, scope, settings, lastMeasurements, input, false, qualified && reusable && !workerChangedOutput(lastMeasurements), lastCode, original, descriptor)
