@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.4.0](https://github.com/jaysqvl/Jotist/compare/v3.3.0...v3.4.0) (2027-01-01)
+
+
+### Features
+
+* **cli:** transcribe from the command line and list CLI recordings in their own tab ([#80](https://github.com/jaysqvl/Jotist/issues/80)) ([ce60298](https://github.com/jaysqvl/Jotist/commit/ce602989a00f880e497c1af354336c8e1b3a6954))
+
+
+### Bug Fixes
+
+* **deps:** repair frontend and project-site audit failures ([#72](https://github.com/jaysqvl/Jotist/issues/72)) ([75f290a](https://github.com/jaysqvl/Jotist/commit/75f290a34782903f7558932b4a3b9fa64f22883f))
+* **server:** stop promptly during a transcription and keep the run resumable ([#79](https://github.com/jaysqvl/Jotist/issues/79)) ([15adb12](https://github.com/jaysqvl/Jotist/commit/15adb12716b3db4910c143116536ffbf7e4e5418))
+* **ui:** honor reduced motion in form control transitions ([75f290a](https://github.com/jaysqvl/Jotist/commit/75f290a34782903f7558932b4a3b9fa64f22883f))
+
 ## [3.3.0](https://github.com/jaysqvl/Jotist/compare/v3.2.1...v3.3.0) (2026-11-19)
 
 
