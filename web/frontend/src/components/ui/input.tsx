@@ -9,7 +9,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       data-slot="input"
       className={cn(
         // Base styles
-        "flex h-9 w-full min-w-0 rounded-[var(--radius-btn)] border bg-[var(--bg-main)] px-3 py-1 text-base shadow-xs transition-all outline-none md:text-sm",
+        "flex h-9 w-full min-w-0 rounded-[var(--radius-btn)] border bg-[var(--bg-main)] px-3 py-1 text-base shadow-xs transition-all motion-reduce:transition-none outline-none md:text-sm",
         // Border
         "border-[var(--border-subtle)]",
         // Text and placeholder
