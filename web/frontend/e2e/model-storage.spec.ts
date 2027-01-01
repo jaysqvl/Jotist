@@ -271,6 +271,8 @@ test('model storage and removal remain readable in dark mode', async ({ page }, 
     const state = await setup(page);
     await page.getByRole('button', { name: 'Toggle theme', exact: true }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.getByLabel('Model retention days')).toHaveCSS('transition-property', 'none');
+    await expect(page.getByLabel('Filter downloaded models')).toHaveCSS('transition-property', 'none');
     await noOverflow(page);
     // Colors are too faint to pass while they fade from light to dark.
     await page.evaluate(() => Promise.allSettled(document.getAnimations()

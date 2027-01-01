@@ -1,19 +1,21 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-11-19T18:29:42Z",
-  "review_by": "2026-11-22",
+  "reviewed_at": "2026-12-31T23:49:34Z",
+  "review_by": "2027-01-30",
   "package": {
     "name": "linux-libc-dev",
-    "version": "6.8.0-151.151",
-    "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-151.151?arch=amd64&distro=ubuntu-24.04",
+    "version": "6.8.0-163.163",
+    "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-163.163?arch=amd64&distro=ubuntu-24.04",
     "installed_files": 990,
     "headers": 988,
     "installed_paths_sha256": "ab0b28e0f17afee8d182697823f7ef5c7e7c34fa614b013e5d0b9f6fed575c33",
-    "installed_payload_sha256": "54177c831ac6e8bba3397146041b8265f9fb74cb357467b8b41d8208f283f628"
+    "installed_payload_sha256": "c45be8cd63185ea18cadfeeae25e31bbdfcb19f2f79eefbc3f0769b84f7e672d"
   },
   "justification": "vulnerable_code_not_present",
   "impact": "The listed CVEs affect Linux kernel implementation code. This exact Ubuntu package contains exported userspace development headers and two documentation files, without kernel implementation, modules or executables. The headers remain required for first-use native model builds. Each upstream fix below was compared with the 990 installed package paths. Runtime image qualification independently verifies the files are regular headers/documentation and that both the path manifest and complete file-content hash match the reviewed Ubuntu package. This assessment covers this image package only; it makes no assertion about the host kernel.",
   "references": [
+    "https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-163.163_amd64.deb",
+    "https://ubuntu.com/security/notices/USN-9900-1",
     "https://snapshot.ubuntu.com/ubuntu/20261119T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-151.151_amd64.deb",
     "https://snapshot.ubuntu.com/ubuntu/20261119T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-149.149_amd64.deb",
     "https://ubuntu.com/security/notices/USN-9173-1",
@@ -3387,51 +3389,2258 @@
       "paths": [
         "fs/udf/inode.c"
       ]
+    },
+    "CVE-2026-100053": {
+      "commit": "c8b349f9daf6d88ff21033028167d00e819dafb6",
+      "paths": [
+        "Documentation/block/ublk.rst",
+        "drivers/block/ublk_drv.c"
+      ]
+    },
+    "CVE-2026-138922": {
+      "commit": "780cd10c8e78f97ed768be229acff0ffd5483477",
+      "paths": [
+        "drivers/crypto/sa2ul.c"
+      ]
+    },
+    "CVE-2026-139080": {
+      "commit": "415ad9147484a9994ad7963c46aaf56e14dd3b49",
+      "paths": [
+        "fs/ocfs2/xattr.c"
+      ]
+    },
+    "CVE-2026-139082": {
+      "commit": "32d86e048d8efedb7aa6cbbd3c36c3c435401c92",
+      "paths": [
+        "net/bluetooth/l2cap_sock.c"
+      ]
+    },
+    "CVE-2026-139085": {
+      "commit": "79ff49a72c06abdf76872dccc687e2a83c4f407f",
+      "paths": [
+        "net/bluetooth/l2cap_sock.c"
+      ]
+    },
+    "CVE-2026-139103": {
+      "commit": "1b2f02fb4ba92d01603c8261c94be8d348de65b0",
+      "paths": [
+        "drivers/net/ethernet/broadcom/bnxt/bnxt.c"
+      ]
+    },
+    "CVE-2026-139104": {
+      "commit": "db2c610df81e34d497f49b68a0a1681c3f203bdb",
+      "paths": [
+        "drivers/net/ethernet/broadcom/bnxt/bnxt.c"
+      ]
+    },
+    "CVE-2026-139165": {
+      "commit": "a43e0718a4abed7f859a67bd7b154acf213589fa",
+      "paths": [
+        "fs/smb/server/mgmt/user_session.c",
+        "fs/smb/server/mgmt/user_session.h",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/transport_ipc.c",
+        "fs/smb/server/transport_ipc.h"
+      ]
+    },
+    "CVE-2026-139204": {
+      "commit": "d09c2aa3109f5cb1d0be7d382231ab5d58583cad",
+      "paths": [
+        "Documentation/bpf/bpf_iterators.rst",
+        "include/linux/btf.h",
+        "kernel/bpf/btf.c",
+        "kernel/bpf/verifier.c"
+      ]
+    },
+    "CVE-2026-139235": {
+      "commit": "9486c89a8e157cedecfb561c3d86053e654d32ab",
+      "paths": [
+        "drivers/net/ethernet/ibm/ibmveth.c"
+      ]
+    },
+    "CVE-2026-139267": {
+      "commit": "bb75e5580b15cd23ededf15683a5ad67d7b61aab",
+      "paths": [
+        "drivers/infiniband/hw/mlx5/fs.c"
+      ]
+    },
+    "CVE-2026-139273": {
+      "commit": "a7d4d780f34b9e43eefab6a7e6c9f4101f2c144e",
+      "paths": [
+        "sound/drivers/aloop.c"
+      ]
+    },
+    "CVE-2026-139291": {
+      "commit": "b7f97db88948aa511bcd989978f181e1367e0e8b",
+      "paths": [
+        "kernel/bpf/verifier.c"
+      ]
+    },
+    "CVE-2026-139293": {
+      "commit": "f99351272933ba2e1221484a5e53b7a5d2c035f0",
+      "paths": [
+        "kernel/bpf/cpumap.c"
+      ]
+    },
+    "CVE-2026-139296": {
+      "commit": "f693030a187b56a3946b36521bb90d785f906669",
+      "paths": [
+        "include/linux/bpf.h",
+        "kernel/bpf/bpf_local_storage.c",
+        "kernel/bpf/map_in_map.c"
+      ]
+    },
+    "CVE-2026-139303": {
+      "commit": "7fa323d77688e8b62b2f0bf6c3208a2c96d4a5e7",
+      "paths": [
+        "kernel/bpf/fixups.c"
+      ]
+    },
+    "CVE-2026-139304": {
+      "commit": "3e6d7522af2cd1b8bf135ee7df6ca962986f44d6",
+      "paths": [
+        "include/linux/bpf.h",
+        "include/linux/bpf_verifier.h",
+        "kernel/bpf/verifier.c"
+      ]
+    },
+    "CVE-2026-139310": {
+      "commit": "070a96b2a98f66087797d8a31d53126de7a5208f",
+      "paths": [
+        "net/core/bpf_sk_storage.c"
+      ]
+    },
+    "CVE-2026-139325": {
+      "commit": "9bdd5e7f5d8313fa1f3a210621b4007bb5ad0ec6",
+      "paths": [
+        "include/linux/bpf_verifier.h",
+        "kernel/bpf/states.c",
+        "kernel/bpf/verifier.c"
+      ]
+    },
+    "CVE-2026-139326": {
+      "commit": "b3ca872947ef322c475ceaa7a76a9ebb3356152e",
+      "paths": [
+        "kernel/bpf/devmap.c"
+      ]
+    },
+    "CVE-2026-139449": {
+      "commit": "3255d6b83491574b115806ec958d8f6ca090fa9c",
+      "paths": [
+        "drivers/infiniband/ulp/rtrs/rtrs-clt.c"
+      ]
+    },
+    "CVE-2026-139565": {
+      "commit": "f1c3b87896e656c1940a1dc3e2f286e000c62da8",
+      "paths": [
+        "drivers/net/ethernet/intel/ice/ice_lib.c"
+      ]
+    },
+    "CVE-2026-139621": {
+      "commit": "6f3ee3516305da3043f1787e3890381a54151730",
+      "paths": [
+        "kernel/bpf/states.c"
+      ]
+    },
+    "CVE-2026-139636": {
+      "commit": "48c72318ef1e9017b6c34cf73eed453d0dc9c2d4",
+      "paths": [
+        "drivers/hid/intel-thc-hid/intel-quicki2c/pci-quicki2c.c",
+        "drivers/hid/intel-thc-hid/intel-quicki2c/quicki2c-dev.h",
+        "drivers/hid/intel-thc-hid/intel-quicki2c/quicki2c-hid.c",
+        "drivers/hid/intel-thc-hid/intel-quicki2c/quicki2c-hid.h"
+      ]
+    },
+    "CVE-2026-139653": {
+      "commit": "4c58fb8944a2cfbe5506534de0cf58646408d31a",
+      "paths": [
+        "drivers/net/wireless/realtek/rtl8xxxu/core.c"
+      ]
+    },
+    "CVE-2026-139795": {
+      "commit": "684603842b78f75835d21fdf5c19ae717ed8eb1a",
+      "paths": [
+        "drivers/net/ethernet/microsoft/mana/gdma_main.c",
+        "drivers/net/ethernet/microsoft/mana/hw_channel.c",
+        "drivers/net/ethernet/microsoft/mana/mana_en.c",
+        "drivers/net/ethernet/microsoft/mana/mana_ethtool.c",
+        "include/net/mana/gdma.h",
+        "include/net/mana/mana.h"
+      ]
+    },
+    "CVE-2026-142815": {
+      "commit": "c0632d2010ffc006eed9becc8d0d10d54f294bbd",
+      "paths": [
+        "fs/smb/server/connection.c",
+        "fs/smb/server/connection.h",
+        "fs/smb/server/transport_tcp.c"
+      ]
+    },
+    "CVE-2026-142930": {
+      "commit": "6c40719489c8d799798989b15bc07b0700c132f8",
+      "paths": [
+        "drivers/net/wireless/ath/ath12k/wifi7/dp_tx.c"
+      ]
+    },
+    "CVE-2026-142965": {
+      "commit": "270f76c3b88c9cc3d6ca58c5c0c0f34c2373b27c",
+      "paths": [
+        "drivers/usb/serial/io_edgeport.c"
+      ]
+    },
+    "CVE-2026-142967": {
+      "commit": "839ff5fa30995c40cd5fba15fd976ad63416738a",
+      "paths": [
+        "drivers/usb/serial/io_edgeport.c"
+      ]
+    },
+    "CVE-2026-143002": {
+      "commit": "824a27d391cf934d3232e8e2dabee221fc4e18ae",
+      "paths": [
+        "drivers/misc/vmw_vmci/vmci_event.c"
+      ]
+    },
+    "CVE-2026-143009": {
+      "commit": "5d1d814408c1c8e797031eac8ddd40de1a9e8e93",
+      "paths": [
+        "drivers/tty/vt/keyboard.c",
+        "drivers/tty/vt/vt.c"
+      ]
+    },
+    "CVE-2026-143036": {
+      "commit": "8deaf64a59a263161dfc5128f8398fb3dcba4fac",
+      "paths": [
+        "fs/smb/client/connect.c"
+      ]
+    },
+    "CVE-2026-143041": {
+      "commit": "fce78321f1b59531cf6fc94860550db1db8dec55",
+      "paths": [
+        "fs/smb/client/file.c"
+      ]
+    },
+    "CVE-2026-143042": {
+      "commit": "f02d249e9756b78990aaaa1635e47e06deb2cb51",
+      "paths": [
+        "fs/smb/client/smb2pdu.c"
+      ]
+    },
+    "CVE-2026-143044": {
+      "commit": "73a0060cb22a1d2bd8bff364c18a4259ec0cb528",
+      "paths": [
+        "fs/smb/client/smb2pdu.c"
+      ]
+    },
+    "CVE-2026-143047": {
+      "commit": "0584b02669c3e76188097174b4f25ed13723e94c",
+      "paths": [
+        "fs/smb/client/sess.c"
+      ]
+    },
+    "CVE-2026-143060": {
+      "commit": "20bed0d6ff62d985fe8222958825504b8aad4e88",
+      "paths": [
+        "fs/smb/server/mgmt/user_config.h",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/smbacl.c",
+        "fs/smb/server/smbacl.h",
+        "fs/smb/server/tests/smbacl_kunit.c"
+      ]
+    },
+    "CVE-2026-143061": {
+      "commit": "ee1a5e92dba0a98cabe476c780e3af4f0ab88b27",
+      "paths": [
+        "net/mac80211/ieee80211_i.h",
+        "net/mac80211/ocb.c"
+      ]
+    },
+    "CVE-2026-143062": {
+      "commit": "3029ca2112d7bee4d3e3eadd02decdb3eddb9485",
+      "paths": [
+        "net/mac80211/ibss.c",
+        "net/mac80211/ieee80211_i.h"
+      ]
+    },
+    "CVE-2026-143063": {
+      "commit": "4af2b71495a3f12196cbea1c9a502c62ada867be",
+      "paths": [
+        "net/mac80211/mlme.c"
+      ]
+    },
+    "CVE-2026-143066": {
+      "commit": "f7670bcdf650b37551a9c5d084521f877d939f11",
+      "paths": [
+        "net/mac80211/ibss.c"
+      ]
+    },
+    "CVE-2026-143067": {
+      "commit": "339564c7ac50464695dfed847f89d118f4cc1dc5",
+      "paths": [
+        "net/mac80211/tx.c"
+      ]
+    },
+    "CVE-2026-143068": {
+      "commit": "745f5d04395dfc4c311f443c7c04ccb00c436984",
+      "paths": [
+        "net/mac80211/link.c"
+      ]
+    },
+    "CVE-2026-143069": {
+      "commit": "a155ef2ef79531c139244289c5b8f15c05d16a0e",
+      "paths": [
+        "net/mac80211/link.c"
+      ]
+    },
+    "CVE-2026-143070": {
+      "commit": "9083da9dd3223068237395432323b407012aec1f",
+      "paths": [
+        "net/wireless/util.c"
+      ]
+    },
+    "CVE-2026-143082": {
+      "commit": "5b9cfc6491a6e32e7315dc222992c7dbd5baa3e9",
+      "paths": [
+        "net/sctp/stream.c",
+        "net/sctp/stream_interleave.c"
+      ]
+    },
+    "CVE-2026-143083": {
+      "commit": "665b4149e91b781a71bce8637c3a4d7d64dba05f",
+      "paths": [
+        "net/sctp/sm_statefuns.c"
+      ]
+    },
+    "CVE-2026-143089": {
+      "commit": "6b3feb6bfa9ac384f7a3ec25c40b9b4d3da96d25",
+      "paths": [
+        "drivers/xen/pvcalls-back.c"
+      ]
+    },
+    "CVE-2026-143090": {
+      "commit": "702ba3c80a8736898813a2c7484d695278aa114d",
+      "paths": [
+        "drivers/xen/pvcalls-back.c"
+      ]
+    },
+    "CVE-2026-143093": {
+      "commit": "0dc2a4dac3d04e9e4479aeb0b46172feab1cca0a",
+      "paths": [
+        "arch/x86/kernel/ldt.c"
+      ]
+    },
+    "CVE-2026-143099": {
+      "commit": "0502c7e7f171a8c9c892bdef89e6aa6f44d7b2a3",
+      "paths": [
+        "net/sunrpc/xprtsock.c"
+      ]
+    },
+    "CVE-2026-143107": {
+      "commit": "fbdc020ee1b82079102e493aaa7200de5f497a38",
+      "paths": [
+        "fs/proc/proc_sysctl.c"
+      ]
+    },
+    "CVE-2026-143108": {
+      "commit": "ebf5025b0d989f95542fc9da899b7de2fec499f2",
+      "paths": [
+        "fs/adfs/dir_fplus.c"
+      ]
+    },
+    "CVE-2026-143109": {
+      "commit": "32e564e222b7ca3811b2acee404b73fcaf43f312",
+      "paths": [
+        "fs/dcache.c",
+        "include/linux/fs/super_types.h"
+      ]
+    },
+    "CVE-2026-143112": {
+      "commit": "e9ce64dce975a14700e835003847415e29918474",
+      "paths": [
+        "crypto/essiv.c"
+      ]
+    },
+    "CVE-2026-143113": {
+      "commit": "828c3b265b6df877dced3dde56ea41daa2e6181e",
+      "paths": [
+        "drivers/crypto/caam/caampkc.c"
+      ]
+    },
+    "CVE-2026-143122": {
+      "commit": "59f1398140869432c7171b9a2a279ca315467c4e",
+      "paths": [
+        "kernel/events/core.c"
+      ]
+    },
+    "CVE-2026-143128": {
+      "commit": "c164a431a646983275d0076ff5b0e4c326fbc10b",
+      "paths": [
+        "include/net/net_namespace.h",
+        "net/core/dev.c"
+      ]
+    },
+    "CVE-2026-143136": {
+      "commit": "98d949a15ff9d3fffaa6983223178374aab92db6",
+      "paths": [
+        "include/net/gro.h",
+        "net/core/gro.c",
+        "net/ipv4/esp4_offload.c",
+        "net/ipv4/udp_offload.c",
+        "net/ipv6/esp6_offload.c"
+      ]
+    },
+    "CVE-2026-143137": {
+      "commit": "c817ec1b06875b98460fbd19591be541bc3fa924",
+      "paths": [
+        "include/net/gro.h",
+        "net/core/gro.c"
+      ]
+    },
+    "CVE-2026-143138": {
+      "commit": "44818c9a826d766dc0e21179dc76f229334f1dda",
+      "paths": [
+        "net/core/gro.c"
+      ]
+    },
+    "CVE-2026-143142": {
+      "commit": "832aa3e89e806bb2667fe4e656b705f4088b3c9d",
+      "paths": [
+        "net/netfilter/ipvs/ip_vs_core.c"
+      ]
+    },
+    "CVE-2026-143147": {
+      "commit": "0f47fce51a98d3d9f439c16861d519a7b833a176",
+      "paths": [
+        "net/ipv4/ip_output.c"
+      ]
+    },
+    "CVE-2026-143148": {
+      "commit": "d75e5cd72995ec2fa77ec77a593cea28e2490ff1",
+      "paths": [
+        "net/mptcp/options.c"
+      ]
+    },
+    "CVE-2026-143149": {
+      "commit": "549484dd3e80a721d51bd695f22a800d2e05bea1",
+      "paths": [
+        "net/ipv6/seg6_iptunnel.c",
+        "net/ipv6/seg6_local.c"
+      ]
+    },
+    "CVE-2026-143150": {
+      "commit": "62754aad50d0b30938bd8ce30b43474ce502a2af",
+      "paths": [
+        "net/ipv4/inet_connection_sock.c"
+      ]
+    },
+    "CVE-2026-143151": {
+      "commit": "7cc235fb1251fec1183e3158c60d2e504c2a8e8b",
+      "paths": [
+        "include/net/tcp_ao.h",
+        "net/ipv4/tcp.c"
+      ]
+    },
+    "CVE-2026-143152": {
+      "commit": "1c46780dec48893b8c25fd5e33a3127e8dc39dd4",
+      "paths": [
+        "net/ipv4/tcp_input.c",
+        "net/ipv4/tcp_ipv4.c"
+      ]
+    },
+    "CVE-2026-143158": {
+      "commit": "e573df093ef849bb7c763aed591cb6556b110671",
+      "paths": [
+        "net/bridge/br_arp_nd_proxy.c"
+      ]
+    },
+    "CVE-2026-143159": {
+      "commit": "e227b511582828c5a6513f70fc6a71211e5efbf0",
+      "paths": [
+        "net/smc/af_smc.c",
+        "net/smc/smc_core.c",
+        "net/smc/smc_core.h"
+      ]
+    },
+    "CVE-2026-143160": {
+      "commit": "d7900fa51642fbc2a5a03354238e71050a7d391d",
+      "paths": [
+        "net/smc/af_smc.c",
+        "net/smc/smc.h",
+        "net/smc/smc_close.c",
+        "net/smc/smc_core.c",
+        "net/smc/smc_diag.c"
+      ]
+    },
+    "CVE-2026-143161": {
+      "commit": "8d5ce4751fad9499ea408163af7f410f18a85782",
+      "paths": [
+        "net/rds/rdma.c"
+      ]
+    },
+    "CVE-2026-143165": {
+      "commit": "74a7db839308dd7d1c3f72dd1e3299784df3affb",
+      "paths": [
+        "include/net/dst_metadata.h"
+      ]
+    },
+    "CVE-2026-143173": {
+      "commit": "ac4b449b39e605123c12ea10042cafc9b6f39603",
+      "paths": [
+        "fs/aio.c"
+      ]
+    },
+    "CVE-2026-143188": {
+      "commit": "201f0531e413d6cdd9673a77bea340839e1713ae",
+      "paths": [
+        "include/net/tls.h",
+        "net/tls/tls_sw.c"
+      ]
+    },
+    "CVE-2026-143197": {
+      "commit": "968f2b94a5964b75d9c0da84523e42530c1891f0",
+      "paths": [
+        "drivers/net/tun.c"
+      ]
+    },
+    "CVE-2026-143198": {
+      "commit": "3e8e22a1007a6337ba2400b3ea87077947005c20",
+      "paths": [
+        "drivers/net/ethernet/amazon/ena/ena_netdev.c"
+      ]
+    },
+    "CVE-2026-143201": {
+      "commit": "511582022bfd07475d0daa209e6e6aa5a940740d",
+      "paths": [
+        "net/core/gro.c"
+      ]
+    },
+    "CVE-2026-143202": {
+      "commit": "5636e67320563be743d47706ef4914078c27edb2",
+      "paths": [
+        "net/ipv4/udp.c",
+        "net/ipv6/udp.c"
+      ]
+    },
+    "CVE-2026-143203": {
+      "commit": "8c011697f76abf3b2302718a7a1c50e36d849f28",
+      "paths": [
+        "net/core/sock_reuseport.c"
+      ]
+    },
+    "CVE-2026-143205": {
+      "commit": "c59f004734a2a7c0e427011db13aca524e781498",
+      "paths": [
+        "net/ipv4/fou_core.c"
+      ]
+    },
+    "CVE-2026-143207": {
+      "commit": "d9e4ac08ea892da54c5aa7ae4a368f2d09db589c",
+      "paths": [
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/ipsec.c",
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/ipsec_fs.c",
+        "drivers/net/ethernet/mellanox/mlx5/core/eswitch.h",
+        "drivers/net/ethernet/mellanox/mlx5/core/eswitch_offloads.c"
+      ]
+    },
+    "CVE-2026-143210": {
+      "commit": "8b67debdfbf6b370312ebec5c9e0a1c39b5c7733",
+      "paths": [
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-143216": {
+      "commit": "6a6db144d96352967623f38692dfc4b4fb814518",
+      "paths": [
+        "net/mac80211/rx.c"
+      ]
+    },
+    "CVE-2026-143217": {
+      "commit": "a45dbf182137275f44ad7c8bc8acd23f7af6b2cf",
+      "paths": [
+        "drivers/net/ipvlan/ipvlan_core.c"
+      ]
+    },
+    "CVE-2026-143219": {
+      "commit": "4b77d2792c3e482afa108c08f224ea6fa396d80b",
+      "paths": [
+        "include/net/sock.h"
+      ]
+    },
+    "CVE-2026-143222": {
+      "commit": "0edbc945eb9edd0086f25b151a79cfe4adc0dfa8",
+      "paths": [
+        "net/unix/garbage.c"
+      ]
+    },
+    "CVE-2026-143228": {
+      "commit": "76b41e83e69ae4ab23cc3535e36b780ea17e76c2",
+      "paths": [
+        "drivers/net/ethernet/intel/i40e/i40e_xsk.c"
+      ]
+    },
+    "CVE-2026-143232": {
+      "commit": "a259b7ec09efec032d5521dc2eb751a959c11d15",
+      "paths": [
+        "drivers/net/ethernet/intel/i40e/i40e_xsk.c"
+      ]
+    },
+    "CVE-2026-143234": {
+      "commit": "86706ffa990ecd46a4326f8eecbccbbd60a6cb8d",
+      "paths": [
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-143235": {
+      "commit": "e5c463e5074a940c644d54d8fc29aba06709aab0",
+      "paths": [
+        "drivers/block/ublk_drv.c"
+      ]
+    },
+    "CVE-2026-143240": {
+      "commit": "c2213d9b61c1d6e99645a636630ee767c7542f78",
+      "paths": [
+        "Documentation/networking/net_cachelines/tcp_sock.rst",
+        "include/linux/tcp.h",
+        "net/ipv4/tcp.c",
+        "net/ipv4/tcp_input.c"
+      ]
+    },
+    "CVE-2026-143242": {
+      "commit": "8ca411c7ad2c02ae65ae208a3f7483d6e0159c4f",
+      "paths": [
+        "fs/btrfs/zoned.c"
+      ]
+    },
+    "CVE-2026-143253": {
+      "commit": "30c71476d842b094651bd7712f6c8ee8716147d0",
+      "paths": [
+        "net/ipv6/exthdrs_core.c",
+        "net/ipv6/icmp.c",
+        "net/ipv6/mip6.c"
+      ]
+    },
+    "CVE-2026-143254": {
+      "commit": "b4a2cc6d748d3056a25812dcf5f5377a59afd02f",
+      "paths": [
+        "net/ipv6/calipso.c",
+        "net/ipv6/exthdrs.c"
+      ]
+    },
+    "CVE-2026-143256": {
+      "commit": "29066b0fc046a2965129a74325b98d9abb4647a9",
+      "paths": [
+        "drivers/net/ethernet/mellanox/mlx5/core/ipoib/ipoib.h",
+        "drivers/net/ethernet/mellanox/mlx5/core/ipoib/ipoib_vlan.c"
+      ]
+    },
+    "CVE-2026-143262": {
+      "commit": "fafbc4051123d5459ea6950899cec08ed946e278",
+      "paths": [
+        "net/ipv6/tcp_ipv6.c"
+      ]
+    },
+    "CVE-2026-143267": {
+      "commit": "683ff28ab18accb25268741a724645eee839d41a",
+      "paths": [
+        "net/bridge/netfilter/nf_conntrack_bridge.c"
+      ]
+    },
+    "CVE-2026-143270": {
+      "commit": "37dfd0efbfffc20a57e41c2eb349ac49b1ca1ff8",
+      "paths": [
+        "net/bridge/br_if.c"
+      ]
+    },
+    "CVE-2026-143272": {
+      "commit": "c6b41de4dd9f2d6856d8d8d292348f7961034152",
+      "paths": [
+        "net/ipv6/ip6mr.c"
+      ]
+    },
+    "CVE-2026-143273": {
+      "commit": "547b1ae5ec50b7d81b05b4219e0db7e56279d65f",
+      "paths": [
+        "drivers/net/ethernet/realtek/8139cp.c"
+      ]
+    },
+    "CVE-2026-143276": {
+      "commit": "8e069fd3fd396b89af417e50b359bc9892dd41cd",
+      "paths": [
+        "include/linux/tcp.h",
+        "net/ipv6/tcp_ipv6.c"
+      ]
+    },
+    "CVE-2026-143277": {
+      "commit": "4019af3afd72864ec6abbfde2d76e416a64456c2",
+      "paths": [
+        "net/ipv4/route.c"
+      ]
+    },
+    "CVE-2026-143284": {
+      "commit": "a029f1b2fb13e6ac6e1c2f27fba1d80b6e7cac51",
+      "paths": [
+        "drivers/nvme/target/tcp.c"
+      ]
+    },
+    "CVE-2026-143285": {
+      "commit": "000a9f4492abad6008682b55571ddc31941963e3",
+      "paths": [
+        "drivers/nvme/target/rdma.c"
+      ]
+    },
+    "CVE-2026-143287": {
+      "commit": "77f72de389e3774dc95d7cd03a98a73e47013abd",
+      "paths": [
+        "drivers/nvme/target/tcp.c"
+      ]
+    },
+    "CVE-2026-143290": {
+      "commit": "34cc22a9ce6ae0228dcd09a57df23aea62e22b04",
+      "paths": [
+        "drivers/net/ethernet/mediatek/mtk_ppe.c"
+      ]
+    },
+    "CVE-2026-143292": {
+      "commit": "647b81ddefc6364290e67bf33c89d54971f8995e",
+      "paths": [
+        "net/ipv4/tcp_ipv4.c"
+      ]
+    },
+    "CVE-2026-143300": {
+      "commit": "3d8c5b714c186d08c8fe8c8cfd1f9b89525ab067",
+      "paths": [
+        "drivers/vhost/scsi.c"
+      ]
+    },
+    "CVE-2026-143302": {
+      "commit": "1f5bc40e33d8b3e5e3b89047956099b0c19f1d3d",
+      "paths": [
+        "drivers/vhost/scsi.c"
+      ]
+    },
+    "CVE-2026-143309": {
+      "commit": "a7c5c18b7cc30dcd2a9ae5a0fb38378d3998417e",
+      "paths": [
+        "net/bluetooth/hci_core.c"
+      ]
+    },
+    "CVE-2026-143311": {
+      "commit": "add463a65802bb117e4a17b8c00d747fa70399fc",
+      "paths": [
+        "net/bluetooth/smp.c"
+      ]
+    },
+    "CVE-2026-143314": {
+      "commit": "f05bd61a3213613de7848c8df2865492d5225023",
+      "paths": [
+        "net/bluetooth/hci_sync.c"
+      ]
+    },
+    "CVE-2026-143315": {
+      "commit": "674006912777747170ad70d7727804ad4f2d047f",
+      "paths": [
+        "net/bluetooth/hci_sync.c"
+      ]
+    },
+    "CVE-2026-143332": {
+      "commit": "1f8824fe7f6eaaf2355404db08d3cd05a28aa576",
+      "paths": [
+        "drivers/vdpa/vdpa.c"
+      ]
+    },
+    "CVE-2026-143344": {
+      "commit": "52ffd771e0029c5ad0504b1b4a8b7f932b65eea3",
+      "paths": [
+        "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c"
+      ]
+    },
+    "CVE-2026-143345": {
+      "commit": "834ec95308320cbd8c162d86788ab95cc3fd6bf8",
+      "paths": [
+        "drivers/net/ethernet/stmicro/stmmac/enh_desc.c",
+        "drivers/net/ethernet/stmicro/stmmac/norm_desc.c",
+        "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c"
+      ]
+    },
+    "CVE-2026-143346": {
+      "commit": "26219e9402c22181f021034f127a8e278d40545f",
+      "paths": [
+        "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c"
+      ]
+    },
+    "CVE-2026-143354": {
+      "commit": "d9618a6196953718f7470de5d2e84121bed063f7",
+      "paths": [
+        "net/core/lwt_bpf.c"
+      ]
+    },
+    "CVE-2026-143355": {
+      "commit": "b3ad42f6183286ab376389a5d26edf7ee3bdba27",
+      "paths": [
+        "net/core/lwt_bpf.c"
+      ]
+    },
+    "CVE-2026-143356": {
+      "commit": "0fcb3f11a93d740e7f9ae1aeb48fe4d25838be18",
+      "paths": [
+        "net/core/filter.c"
+      ]
+    },
+    "CVE-2026-143359": {
+      "commit": "58e39f8d58b141b96c030008a20dde9d625ec997",
+      "paths": [
+        "net/core/filter.c"
+      ]
+    },
+    "CVE-2026-143365": {
+      "commit": "007fd460798be9af7d4874734f934afa47742f29",
+      "paths": [
+        "kernel/bpf/stackmap.c"
+      ]
+    },
+    "CVE-2026-143382": {
+      "commit": "5838f10563d58afca6711edb5e4eda968ca181d9",
+      "paths": [
+        "net/ipv6/seg6_local.c"
+      ]
+    },
+    "CVE-2026-143399": {
+      "commit": "49f771d14578733a350c45e34e1bc6ad14f56952",
+      "paths": [
+        "fs/udf/super.c"
+      ]
+    },
+    "CVE-2026-143400": {
+      "commit": "29dfa436bc488056a84ee423ba82336db453e2a6",
+      "paths": [
+        "drivers/net/virtio_net.c"
+      ]
+    },
+    "CVE-2026-143466": {
+      "commit": "31c5ea8a3296e1486ac34bccea452bfe8c0bb1f9",
+      "paths": [
+        "include/linux/net.h",
+        "net/core/sock.c",
+        "net/ipv4/af_inet.c",
+        "net/ipv6/af_inet6.c",
+        "net/ipv6/ipv6_sockglue.c"
+      ]
+    },
+    "CVE-2026-143471": {
+      "commit": "5ae07c10854f7ac38da02e8313a59dfcfeb44a61",
+      "paths": [
+        "include/net/ip_vs.h",
+        "net/netfilter/ipvs/ip_vs_conn.c",
+        "net/netfilter/ipvs/ip_vs_sync.c"
+      ]
+    },
+    "CVE-2026-143477": {
+      "commit": "e290c77088e6f829f7d1d88c915f2a2fb22241e6",
+      "paths": [
+        "fs/ext4/inline.c",
+        "fs/ext4/xattr.c"
+      ]
+    },
+    "CVE-2026-143483": {
+      "commit": "8e324d767bdc5ab38b0e1e921e786ff9ea514188",
+      "paths": [
+        "sound/core/timer.c"
+      ]
+    },
+    "CVE-2026-143489": {
+      "commit": "4cd3c5bdf16789fc8c8736ed1a1a645b8cecb3b6",
+      "paths": [
+        "drivers/gpu/drm/i915/i915_vma.c",
+        "drivers/gpu/drm/i915/i915_vma_types.h"
+      ]
+    },
+    "CVE-2026-143490": {
+      "commit": "700737df3b825a1b9d0724acfc62b177f1e723df",
+      "paths": [
+        "drivers/vhost/vhost.c"
+      ]
+    },
+    "CVE-2026-143504": {
+      "commit": "2a5bd7a2bbb787483cd69ecf099e2b591e3633b2",
+      "paths": [
+        "fs/smb/client/smb2transport.c",
+        "fs/smb/client/transport.c"
+      ]
+    },
+    "CVE-2026-143507": {
+      "commit": "48d3b732e5ad3fffe74e033d9a3cf47ebaa314b0",
+      "paths": [
+        "drivers/target/iscsi/iscsi_target_nego.c"
+      ]
+    },
+    "CVE-2026-143510": {
+      "commit": "ad606ae5635b68e324005aaa06421be752619dab",
+      "paths": [
+        "drivers/nvme/target/admin-cmd.c",
+        "drivers/nvme/target/pr.c"
+      ]
+    },
+    "CVE-2026-143514": {
+      "commit": "9dac3b1aa2a99e126a5504b7f5bc781c8b2771e0",
+      "paths": [
+        "drivers/nvme/target/tcp.c"
+      ]
+    },
+    "CVE-2026-143516": {
+      "commit": "153eac284ebf68be74993643e9b2fe2f9b2b1d88",
+      "paths": [
+        "drivers/nvme/target/fc.c"
+      ]
+    },
+    "CVE-2026-143522": {
+      "commit": "b10c986f1769287270de248548476f6dc2275d59",
+      "paths": [
+        "include/linux/skbuff.h",
+        "include/net/dropreason-core.h",
+        "net/core/dev.c",
+        "net/ipv4/ip_input.c",
+        "net/ipv6/ip6_input.c"
+      ]
+    },
+    "CVE-2026-143524": {
+      "commit": "c35761f43c582460b45429f51be5c2a0f07ed9af",
+      "paths": [
+        "drivers/net/ethernet/freescale/gianfar.c"
+      ]
+    },
+    "CVE-2026-143528": {
+      "commit": "a4e667346a8d91e629a2ca9affc70dc28978f4a1",
+      "paths": [
+        "lib/test_xarray.c",
+        "lib/xarray.c"
+      ]
+    },
+    "CVE-2026-143532": {
+      "commit": "f675070191f202010b010160b509a543dd232ae6",
+      "paths": [
+        "include/net/inet_hashtables.h",
+        "net/ipv4/inet_connection_sock.c"
+      ]
+    },
+    "CVE-2026-143534": {
+      "commit": "f2540da93a113d3f0a70fd0961e00eb849ce8342",
+      "paths": [
+        "net/sctp/socket.c"
+      ]
+    },
+    "CVE-2026-143542": {
+      "commit": "e550f2b2b4aab4c5f12db89d04d8978ce4ed7b4e",
+      "paths": [
+        "drivers/scsi/mpi3mr/mpi3mr.h",
+        "drivers/scsi/mpi3mr/mpi3mr_fw.c"
+      ]
+    },
+    "CVE-2026-143551": {
+      "commit": "013eb66a8ef25ef531bf41d79815948ab4938571",
+      "paths": [
+        "drivers/infiniband/ulp/srpt/ib_srpt.c",
+        "drivers/infiniband/ulp/srpt/ib_srpt.h"
+      ]
+    },
+    "CVE-2026-143552": {
+      "commit": "252fc17ff4fbc2c6ead5e2f9404c9d0c490f0965",
+      "paths": [
+        "drivers/infiniband/ulp/srpt/ib_srpt.c"
+      ]
+    },
+    "CVE-2026-143553": {
+      "commit": "82d46dedf750addfad5480f79165cacb81c89650",
+      "paths": [
+        "drivers/infiniband/ulp/srpt/ib_srpt.c"
+      ]
+    },
+    "CVE-2026-143554": {
+      "commit": "a70672b9b3ac7d8945f67cd199c1bb680d5d5f64",
+      "paths": [
+        "drivers/infiniband/sw/siw/siw.h",
+        "drivers/infiniband/sw/siw/siw_mem.c"
+      ]
+    },
+    "CVE-2026-143556": {
+      "commit": "317bd7d28b248fd4d4e14614d7c30b17a36ef4d7",
+      "paths": [
+        "include/asm-generic/tlb.h",
+        "include/linux/mm.h",
+        "mm/memory.c",
+        "mm/mmu_gather.c"
+      ]
+    },
+    "CVE-2026-143557": {
+      "commit": "2d9bcd380585abc436f055fbb618b34f98882004",
+      "paths": [
+        "include/linux/mm.h",
+        "mm/gup.c"
+      ]
+    },
+    "CVE-2026-143558": {
+      "commit": "c6c9a4c1c9a1669693330205cb9d86fafd3cf235",
+      "paths": [
+        "fs/fuse/dev.c",
+        "include/linux/mm.h",
+        "mm/filemap.c",
+        "mm/internal.h",
+        "mm/shmem.c"
+      ]
+    },
+    "CVE-2026-143559": {
+      "commit": "26b8f029ce5224dd5c5f45a4bc964a209c259914",
+      "paths": [
+        "include/linux/mm.h",
+        "mm/filemap.c",
+        "mm/folio.c",
+        "mm/huge_memory.c",
+        "mm/memory.c",
+        "mm/migrate.c",
+        "mm/userfaultfd.c"
+      ]
+    },
+    "CVE-2026-143571": {
+      "commit": "b04be22bf6ea06b92bff7850328a8057b8d964ae",
+      "paths": [
+        "arch/powerpc/kvm/book3s_hv.c"
+      ]
+    },
+    "CVE-2026-143572": {
+      "commit": "d8c6ab0aeeca7cc2adfcf0ce1f796c6a86314ec0",
+      "paths": [
+        "arch/powerpc/kvm/book3s_hv_nested.c"
+      ]
+    },
+    "CVE-2026-143574": {
+      "commit": "5367e14e92bbb0779612d36cce7c6e95d3bc5e68",
+      "paths": [
+        "include/net/ip_vs.h",
+        "net/netfilter/ipvs/ip_vs_ctl.c"
+      ]
+    },
+    "CVE-2026-143575": {
+      "commit": "1d1e8bc81f790a48cd643b1b1762de43334d4f14",
+      "paths": [
+        "net/netfilter/ipvs/ip_vs_sync.c"
+      ]
+    },
+    "CVE-2026-143578": {
+      "commit": "4656934d460da68382cf91766a1ff2d0610554ae",
+      "paths": [
+        "net/netfilter/ipvs/ip_vs_ftp.c"
+      ]
+    },
+    "CVE-2026-143582": {
+      "commit": "3e8c853c959e9637ed66ae1e55e0d3bb97372cc5",
+      "paths": [
+        "net/mac802154/llsec.c"
+      ]
+    },
+    "CVE-2026-143604": {
+      "commit": "9191c2c1a76a759ac97be72481fdd4f9e920c902",
+      "paths": [
+        "fs/fuse/readdir.c"
+      ]
+    },
+    "CVE-2026-143606": {
+      "commit": "b438bb88f65a8b464ad08057873db9605cdae945",
+      "paths": [
+        "drivers/video/fbdev/vfb.c"
+      ]
+    },
+    "CVE-2026-143620": {
+      "commit": "45a25a1bfd267d9e420119a48e5291d7882395df",
+      "paths": [
+        "drivers/bluetooth/hci_qca.c"
+      ]
+    },
+    "CVE-2026-143624": {
+      "commit": "4c15e549b7ad03183d10826da91e9ddc207a02cd",
+      "paths": [
+        "sound/soc/qcom/qdsp6/q6asm-dai.c"
+      ]
+    },
+    "CVE-2026-143625": {
+      "commit": "3857bc06e5a40c5ebb62917147375a811f010aa0",
+      "paths": [
+        "sound/soc/qcom/qdsp6/q6apm-dai.c"
+      ]
+    },
+    "CVE-2026-143630": {
+      "commit": "30131b82b062180183a09a97183a944fadab72ee",
+      "paths": [
+        "drivers/gpu/drm/vmwgfx/vmwgfx_surface.c"
+      ]
+    },
+    "CVE-2026-143632": {
+      "commit": "06069d6d650dbef746eb933e2f4fbfc686b6d330",
+      "paths": [
+        "drivers/gpu/drm/vmwgfx/vmwgfx_execbuf.c"
+      ]
+    },
+    "CVE-2026-143633": {
+      "commit": "c1e6267b9dd3e04f9dc29e500414cc4fc237dec1",
+      "paths": [
+        "drivers/gpu/drm/vmwgfx/vmwgfx_execbuf.c",
+        "drivers/gpu/drm/vmwgfx/vmwgfx_shader.c",
+        "drivers/gpu/drm/vmwgfx/vmwgfx_streamoutput.c"
+      ]
+    },
+    "CVE-2026-143638": {
+      "commit": "c4b134969ce350cdd4e726b5102b85b8a2d6fad5",
+      "paths": [
+        "drivers/gpu/drm/vmwgfx/vmwgfx_resource.c"
+      ]
+    },
+    "CVE-2026-143639": {
+      "commit": "030e6d11d3e5eb7328f7a3e8177737a4b1c30654",
+      "paths": [
+        "drivers/gpu/drm/vmwgfx/vmwgfx_gem.c"
+      ]
+    },
+    "CVE-2026-143642": {
+      "commit": "1fbbd14add401c70c178f0fa13016a3a53ef0de5",
+      "paths": [
+        "drivers/gpu/drm/vc4/vc4_validate.c"
+      ]
+    },
+    "CVE-2026-143643": {
+      "commit": "43b85636ea0d33152bf16816b7601e785723596d",
+      "paths": [
+        "drivers/gpu/drm/vc4/vc4_crtc.c"
+      ]
+    },
+    "CVE-2026-143645": {
+      "commit": "8c417209754a9d2cd8dc1e78c0dfadefd0ad0e82",
+      "paths": [
+        "drivers/gpu/drm/amd/amdkfd/kfd_priv.h",
+        "drivers/gpu/drm/amd/amdkfd/kfd_svm.c"
+      ]
+    },
+    "CVE-2026-143647": {
+      "commit": "8cd5429d429eced2441173b3306f7e137a4dc31f",
+      "paths": [
+        "drivers/gpu/drm/amd/amdkfd/kfd_migrate.c"
+      ]
+    },
+    "CVE-2026-143661": {
+      "commit": "7e2645d5c05ac03f240685fe76a2c04733d36a1a",
+      "paths": [
+        "drivers/gpu/drm/scheduler/sched_rq.c"
+      ]
+    },
+    "CVE-2026-143663": {
+      "commit": "7345797c8652c976d18dc4be4bae632557c3bc38",
+      "paths": [
+        "drivers/gpu/drm/radeon/radeon_atombios.c"
+      ]
+    },
+    "CVE-2026-143675": {
+      "commit": "0323a427052447e2c41c650fc98a6c04bf417e5d",
+      "paths": [
+        "drivers/net/ethernet/broadcom/tg3.c"
+      ]
+    },
+    "CVE-2026-143678": {
+      "commit": "9abfa0ad4f7606619586187152a0479efd306b13",
+      "paths": [
+        "net/core/skmsg.c"
+      ]
+    },
+    "CVE-2026-143681": {
+      "commit": "c1b5decc73149f69db0b8d28ebcea204249e3b0b",
+      "paths": [
+        "net/core/filter.c"
+      ]
+    },
+    "CVE-2026-143697": {
+      "commit": "a5e757f6cb34e1be0700359a02567722bcbbf6e3",
+      "paths": [
+        "kernel/bpf/cgroup.c"
+      ]
+    },
+    "CVE-2026-143702": {
+      "commit": "98ff9cff0b94050d0404e1c5bee717ab3423a2d4",
+      "paths": [
+        "include/linux/bpf.h",
+        "include/linux/btf.h",
+        "kernel/bpf/btf.c",
+        "kernel/bpf/core.c",
+        "kernel/bpf/syscall.c"
+      ]
+    },
+    "CVE-2026-143703": {
+      "commit": "f44d0e6a1d684167d4fc58d313077ba21ad6f301",
+      "paths": [
+        "kernel/bpf/syscall.c",
+        "kernel/bpf/verifier.c"
+      ]
+    },
+    "CVE-2026-143705": {
+      "commit": "1ab3fb564f20b78615a6d88b8c90da292f29e227",
+      "paths": [
+        "net/ipv4/af_inet.c",
+        "net/ipv6/af_inet6.c"
+      ]
+    },
+    "CVE-2026-143717": {
+      "commit": "cbaaeff649b7aa09170cb31db001e5468c2726c0",
+      "paths": [
+        "net/core/sock_reuseport.c"
+      ]
+    },
+    "CVE-2026-143720": {
+      "commit": "ee020b5f0eb81a86533a16dcaafcee2b97a0f74d",
+      "paths": [
+        "fs/btrfs/reflink.c"
+      ]
+    },
+    "CVE-2026-143725": {
+      "commit": "f50dfefe6d4dd8cf5e826353de21228b9f073e68",
+      "paths": [
+        "sound/soc/fsl/fsl_easrc.c"
+      ]
+    },
+    "CVE-2026-143726": {
+      "commit": "fbeac9352de6584bd5eb7c23d2f224339772c992",
+      "paths": [
+        "sound/soc/fsl/fsl_asrc.c"
+      ]
+    },
+    "CVE-2026-143743": {
+      "commit": "7a505bb0168a132c2a3ab4efff4c6d6474ca3aa1",
+      "paths": [
+        "include/linux/skbuff.h",
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-143753": {
+      "commit": "e421df3c838692c0c3503768ec3c9183f6df77aa",
+      "paths": [
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/en_accel.h",
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/ktls_txrx.h",
+        "drivers/net/ethernet/mellanox/mlx5/core/en_rx.c"
+      ]
+    },
+    "CVE-2026-143754": {
+      "commit": "ebe31472ad0a08e19a31a6647b99c6b51f90026c",
+      "paths": [
+        "drivers/net/ethernet/broadcom/bcm4908_enet.c"
+      ]
+    },
+    "CVE-2026-143755": {
+      "commit": "4d47e6c2f3ceb638d4ea5c21e304b20f526255bd",
+      "paths": [
+        "drivers/net/ethernet/broadcom/bcm4908_enet.c"
+      ]
+    },
+    "CVE-2026-143758": {
+      "commit": "ad2c7240a3981fd5f0142b61ca913b02ab476ede",
+      "paths": [
+        "drivers/net/ethernet/chelsio/cxgb4/cxgb4_ethtool.c"
+      ]
+    },
+    "CVE-2026-143763": {
+      "commit": "d7e77168da348d8ac0fdb3b3aa7ce1ccc83208a7",
+      "paths": [
+        "net/bluetooth/hci_sync.c",
+        "net/bluetooth/mgmt.c"
+      ]
+    },
+    "CVE-2026-143765": {
+      "commit": "7f08b6ef44fa17f1a5ad3926663ddb5abe6ff68a",
+      "paths": [
+        "net/bluetooth/hci_core.c"
+      ]
+    },
+    "CVE-2026-143777": {
+      "commit": "e428ab70fb3398e835e5d70ba4839e7c06583b83",
+      "paths": [
+        "include/net/bluetooth/hci_core.h",
+        "net/bluetooth/hci_core.c",
+        "net/bluetooth/hci_event.c",
+        "net/bluetooth/smp.c"
+      ]
+    },
+    "CVE-2026-143780": {
+      "commit": "6a296a4658124490d7dddd2b751e5f9ae5c5aec7",
+      "paths": [
+        "net/bluetooth/hci_core.c"
+      ]
+    },
+    "CVE-2026-143781": {
+      "commit": "cfdd650c5dabbd2f59a0e916aa8ef3f1965a3b4b",
+      "paths": [
+        "net/bluetooth/mgmt.c"
+      ]
+    },
+    "CVE-2026-145903": {
+      "commit": "861bebd1fac5f5a25c11e40aec3c3291542045d1",
+      "paths": [
+        "drivers/irqchip/irq-gic-v4.c"
+      ]
+    },
+    "CVE-2026-145913": {
+      "commit": "9e28836b480c66cca4c3d391177f5b3a50927f7d",
+      "paths": [
+        "fs/nfs/flexfilelayout/flexfilelayout.c",
+        "fs/nfs/flexfilelayout/flexfilelayout.h"
+      ]
+    },
+    "CVE-2026-145919": {
+      "commit": "f50b32aa233d4687af2d241ddcb572da969e8989",
+      "paths": [
+        "include/net/bluetooth/l2cap.h",
+        "net/bluetooth/l2cap_core.c"
+      ]
+    },
+    "CVE-2026-145923": {
+      "commit": "d03e35d8317a1bf2d8c0878472c37fb0aa181307",
+      "paths": [
+        "drivers/xen/events/events_base.c"
+      ]
+    },
+    "CVE-2026-145924": {
+      "commit": "dfcc1c2997bae07570f819a21d1a6cf4c904e955",
+      "paths": [
+        "drivers/xen/xen-pciback/conf_space.c"
+      ]
+    },
+    "CVE-2026-145925": {
+      "commit": "eefd1a52182c4b44dfff3eaaf2b987bbf25ca23d",
+      "paths": [
+        "drivers/net/xen-netback/common.h",
+        "drivers/net/xen-netback/interface.c",
+        "drivers/net/xen-netback/netback.c"
+      ]
+    },
+    "CVE-2026-145926": {
+      "commit": "d369d8cad458e6d1cc66b92a3f9e03c7286b7b45",
+      "paths": [
+        "drivers/net/xen-netback/hash.c",
+        "drivers/net/xen-netback/interface.c"
+      ]
+    },
+    "CVE-2026-145927": {
+      "commit": "9a4a429a9682a019397fe138615ea4aa99c6203b",
+      "paths": [
+        "drivers/block/xen-blkback/xenbus.c"
+      ]
+    },
+    "CVE-2026-145930": {
+      "commit": "80a141905909ae1f46938180e7fb8c7291363c9a",
+      "paths": [
+        "net/tls/tls_sw.c"
+      ]
+    },
+    "CVE-2026-145951": {
+      "commit": "22b7cb932c6a0f7566d41072be6956cb6c8af4e1",
+      "paths": [
+        "net/ipv4/udp_offload.c"
+      ]
+    },
+    "CVE-2026-145964": {
+      "commit": "56894cadf21c34abbba7f74b8f5d78dabf69dd39",
+      "paths": [
+        "fs/9p/vfs_inode_dotl.c"
+      ]
+    },
+    "CVE-2026-145992": {
+      "commit": "7b7f7dd39b967156dfbd49631a8ca3ff641b3653",
+      "paths": [
+        "drivers/usb/renesas_usbhs/mod_host.c"
+      ]
+    },
+    "CVE-2026-145997": {
+      "commit": "826d8fe80db5450d5f526d57f33eaf3111428cca",
+      "paths": [
+        "drivers/usb/dwc2/hcd.c"
+      ]
+    },
+    "CVE-2026-146010": {
+      "commit": "3d064436b2872fa08537419e62d96951da6e96dd",
+      "paths": [
+        "net/mptcp/subflow.c"
+      ]
+    },
+    "CVE-2026-146014": {
+      "commit": "0eee4a53c8b27955b640bc424187ae13922e92aa",
+      "paths": [
+        "net/mptcp/protocol.c"
+      ]
+    },
+    "CVE-2026-146025": {
+      "commit": "b30d7199af282be0a0db7f92fd8916a8ffa3d3aa",
+      "paths": [
+        "drivers/target/iscsi/iscsi_target.c",
+        "drivers/target/iscsi/iscsi_target_erl0.c",
+        "drivers/target/iscsi/iscsi_target_erl0.h",
+        "drivers/target/iscsi/iscsi_target_login.c",
+        "include/target/iscsi/iscsi_target_core.h"
+      ]
+    },
+    "CVE-2026-146027": {
+      "commit": "1213df0bc5993e479706c5eba5830243d778f164",
+      "paths": [
+        "include/net/xfrm.h",
+        "net/xfrm/xfrm_compat.c",
+        "net/xfrm/xfrm_state.c"
+      ]
+    },
+    "CVE-2026-146036": {
+      "commit": "0f48b1d42710f417bfb005f776423cd740ca86b5",
+      "paths": [
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-146038": {
+      "commit": "ee5c8fcd02634e5a694f7fdcd352a0b0eb90de6a",
+      "paths": [
+        "include/linux/skbuff_ref.h",
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-146050": {
+      "commit": "6b745a4ae88a38871421eef2fd995cd308abce0a",
+      "paths": [
+        "drivers/target/target_core_sbc.c"
+      ]
+    },
+    "CVE-2026-146062": {
+      "commit": "dc6e8c0b700a8ffc7b1fd5731c8fe8e6727ebc0e",
+      "paths": [
+        "drivers/firewire/core-topology.c"
+      ]
+    },
+    "CVE-2026-146063": {
+      "commit": "f6f85b59efbda05fcc03472f57012759879f9875",
+      "paths": [
+        "include/linux/bpf_lsm.h",
+        "kernel/bpf/bpf_inode_storage.c",
+        "security/bpf/hooks.c"
+      ]
+    },
+    "CVE-2026-146079": {
+      "commit": "a8b342430e3529cb1773be45115a708213430517",
+      "paths": [
+        "drivers/gpu/drm/xe/xe_guc_submit.c"
+      ]
+    },
+    "CVE-2026-146082": {
+      "commit": "9380796af998e82fc9165ccd98c6876a1afddac3",
+      "paths": [
+        "drivers/gpu/drm/xe/xe_migrate.c"
+      ]
+    },
+    "CVE-2026-146083": {
+      "commit": "c1c39137dcc3134010566ff29a81c93124efa539",
+      "paths": [
+        "net/core/dev.c"
+      ]
+    },
+    "CVE-2026-146090": {
+      "commit": "1ad5ef488d42320cdec2cdaeef1ea4741c3207d6",
+      "paths": [
+        "net/tipc/link.c"
+      ]
+    },
+    "CVE-2026-146105": {
+      "commit": "5cce12122887aec39b5b9d289cd058c8c5ca2d16",
+      "paths": [
+        "drivers/nvme/host/auth.c"
+      ]
+    },
+    "CVE-2026-146107": {
+      "commit": "6d92304f976ec23a7bfcefd505f0993ab5056ef8",
+      "paths": [
+        "drivers/nvme/target/fc.c"
+      ]
+    },
+    "CVE-2026-146116": {
+      "commit": "fee0b300b693f5dcfdc5dd9170a4990558d16640",
+      "paths": [
+        "net/xfrm/xfrm_device.c",
+        "net/xfrm/xfrm_state.c"
+      ]
+    },
+    "CVE-2026-146117": {
+      "commit": "ae12bd0175b218deb33f013587d56e17dcd7d2bb",
+      "paths": [
+        "include/net/xfrm.h",
+        "net/xfrm/xfrm_state.c"
+      ]
+    },
+    "CVE-2026-146123": {
+      "commit": "a63f17c4cacafcc9ff8c88651b42cd62b936d729",
+      "paths": [
+        "fs/ext4/file.c"
+      ]
+    },
+    "CVE-2026-146131": {
+      "commit": "b6148aaa5eb5b9f5471cc215f37eafb1299afe1c",
+      "paths": [
+        "net/mac802154/scan.c"
+      ]
+    },
+    "CVE-2026-146132": {
+      "commit": "4022afee311607fcc7b18baa30c5fc4b03802bf1",
+      "paths": [
+        "net/mac802154/scan.c"
+      ]
+    },
+    "CVE-2026-146140": {
+      "commit": "22d1972f683493227c5c07da3c90daa232e644f8",
+      "paths": [
+        "net/bluetooth/rfcomm/sock.c"
+      ]
+    },
+    "CVE-2026-146141": {
+      "commit": "cc0b0a62cbdec439eb67fd94dd6e7e2c061c62eb",
+      "paths": [
+        "net/bluetooth/rfcomm/tty.c"
+      ]
+    },
+    "CVE-2026-146151": {
+      "commit": "f0e68014f4ac1653b2980ab76744f4dfdffdbac5",
+      "paths": [
+        "net/xfrm/xfrm_policy.c",
+        "net/xfrm/xfrm_state.c"
+      ]
+    },
+    "CVE-2026-146152": {
+      "commit": "8c031a30a93c09e5f7db9499de7622d3b8b34d57",
+      "paths": [
+        "net/xfrm/xfrm_policy.c"
+      ]
+    },
+    "CVE-2026-146153": {
+      "commit": "d393ddcdd7e9ee247718bce0e8530759a3b89c54",
+      "paths": [
+        "net/xfrm/xfrm_user.c"
+      ]
+    },
+    "CVE-2026-146163": {
+      "commit": "308bf0d44e1d9e3d28c668f30f81f985c30612ee",
+      "paths": [
+        "net/mptcp/protocol.c",
+        "net/mptcp/protocol.h",
+        "net/mptcp/subflow.c"
+      ]
+    },
+    "CVE-2026-146166": {
+      "commit": "7c13d5d5afb4ba2e8634fe5aa0a9f2bca235cb4b",
+      "paths": [
+        "net/ipv4/inet_connection_sock.c"
+      ]
+    },
+    "CVE-2026-146167": {
+      "commit": "780a1d2de86a923b0dd6fb8e1fdf4ab3fcf7b0ea",
+      "paths": [
+        "net/ipv4/inet_timewait_sock.c"
+      ]
+    },
+    "CVE-2026-146174": {
+      "commit": "f55a3f02ab4162121d275125a96d74e6e96d721c",
+      "paths": [
+        "drivers/usb/usbip/vhci_rx.c"
+      ]
+    },
+    "CVE-2026-146177": {
+      "commit": "7cdb6670b716c39b1fdb7e033d2f0f2b5d602ba2",
+      "paths": [
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-146178": {
+      "commit": "ee511454c59ba3d8a5a8e4118dcc659204db81ba",
+      "paths": [
+        "net/core/skbuff.c"
+      ]
+    },
+    "CVE-2026-146180": {
+      "commit": "11990871862e699dd41f16a77cd5bcefe33883db",
+      "paths": [
+        "include/linux/migrate.h",
+        "mm/migrate_device.c"
+      ]
+    },
+    "CVE-2026-146195": {
+      "commit": "39e0ae8bf7291d0ab46b2323acb927dd132ce6ca",
+      "paths": [
+        "mm/hugetlb.c"
+      ]
+    },
+    "CVE-2026-146197": {
+      "commit": "da48afefa78d358da74e7cef435e18c28451277a",
+      "paths": [
+        "fs/hugetlbfs/inode.c"
+      ]
+    },
+    "CVE-2026-146199": {
+      "commit": "dab101c9414da2c0efed8b8db07ba79d88fe2fbe",
+      "paths": [
+        "kernel/fork.c"
+      ]
+    },
+    "CVE-2026-146206": {
+      "commit": "a428e36d7c614bf147c0b02253bd071d21f3c910",
+      "paths": [
+        "net/openvswitch/actions.c"
+      ]
+    },
+    "CVE-2026-146209": {
+      "commit": "af6737b9066832a2017c281159950ba92385ce00",
+      "paths": [
+        "net/key/af_key.c"
+      ]
+    },
+    "CVE-2026-146212": {
+      "commit": "7c1b4ba4988fb8c2f28a8d3ddc92686f25c24225",
+      "paths": [
+        "drivers/nvme/target/zns.c"
+      ]
+    },
+    "CVE-2026-146213": {
+      "commit": "04dcdfc5a636ae63f5674dc03703c2bf7b8b027d",
+      "paths": [
+        "drivers/nvme/target/tcp.c"
+      ]
+    },
+    "CVE-2026-146226": {
+      "commit": "6ddf1c750857c66c25bf1e7d13b29bcfd06634f5",
+      "paths": [
+        "drivers/irqchip/irq-gic-v3-its.c"
+      ]
+    },
+    "CVE-2026-146231": {
+      "commit": "c4424cbaaf04f3d3113d838ef836529a533b390a",
+      "paths": [
+        "virt/kvm/kvm_main.c",
+        "virt/kvm/kvm_mm.h",
+        "virt/kvm/pfncache.c"
+      ]
+    },
+    "CVE-2026-146232": {
+      "commit": "27e2443f180a769a6e58a8f3821cacd01325bfc4",
+      "paths": [
+        "arch/x86/kvm/mmu/mmu.c"
+      ]
+    },
+    "CVE-2026-146233": {
+      "commit": "dc3709f44c9617c9fa6d5d0e71dc5b82f47a57b7",
+      "paths": [
+        "arch/x86/kvm/mmu/mmu.c"
+      ]
+    },
+    "CVE-2026-146234": {
+      "commit": "42c613825bf235a07d112e50255c14f479814c98",
+      "paths": [
+        "arch/loongarch/kvm/mmu.c"
+      ]
+    },
+    "CVE-2026-146236": {
+      "commit": "c876175f4bb87e3e19c6ecdf9b67beb895fe8bda",
+      "paths": [
+        "arch/x86/kvm/lapic.c"
+      ]
+    },
+    "CVE-2026-146237": {
+      "commit": "0b135caf3230bc4030c32bb7da5b8d4af64c379c",
+      "paths": [
+        "arch/x86/kvm/lapic.c"
+      ]
+    },
+    "CVE-2026-146241": {
+      "commit": "e606d8329be1e19b7eb3e0c6c72a73cbbb25ae3d",
+      "paths": [
+        "drivers/hid/hid-logitech-hidpp.c"
+      ]
+    },
+    "CVE-2026-146252": {
+      "commit": "62fd917f6d2df1a399a453138c2b7cbd563f8f95",
+      "paths": [
+        "drivers/bluetooth/hci_serdev.c"
+      ]
+    },
+    "CVE-2026-146271": {
+      "commit": "00f21240b7d35885ecc74437232e56523e04ad3f",
+      "paths": [
+        "fs/smb/client/cifsglob.h",
+        "fs/smb/client/misc.c",
+        "fs/smb/client/smb2ops.c"
+      ]
+    },
+    "CVE-2026-146272": {
+      "commit": "b2599ac91a8f489e7c65e3adf999d48cf060173b",
+      "paths": [
+        "fs/smb/client/cifsacl.c"
+      ]
+    },
+    "CVE-2026-146273": {
+      "commit": "fecd3599f21255553989b4a4303de77ec05ac556",
+      "paths": [
+        "fs/smb/server/smb2pdu.c"
+      ]
+    },
+    "CVE-2026-146289": {
+      "commit": "0d3e282cfc3542f17a6e5dc1726a3ceca358a90e",
+      "paths": [
+        "net/mptcp/protocol.c"
+      ]
+    },
+    "CVE-2026-146294": {
+      "commit": "4aa81df6bb45e9cf693c86849fe90d4e3dd85bbc",
+      "paths": [
+        "kernel/events/core.c"
+      ]
+    },
+    "CVE-2026-146325": {
+      "commit": "e02b31c13e4e19e41daee4920f427b3800b7f28d",
+      "paths": [
+        "drivers/nvme/host/pr.c"
+      ]
+    },
+    "CVE-2026-146326": {
+      "commit": "08be423d20e892e2606172cf69015d34ac170786",
+      "paths": [
+        "drivers/nvme/host/tcp.c"
+      ]
+    },
+    "CVE-2026-146330": {
+      "commit": "02b9aa085f50f0a97d3e52a45a2eea86fbb79be2",
+      "paths": [
+        "drivers/nvme/host/fc.c"
+      ]
+    },
+    "CVE-2026-146331": {
+      "commit": "702e559583c042e660ca161ed6ce4fc7b668e826",
+      "paths": [
+        "drivers/mmc/host/sh_mmcif.c"
+      ]
+    },
+    "CVE-2026-146336": {
+      "commit": "a4b78fd9dd7aea9fe5a4e471de883b81563fc3f8",
+      "paths": [
+        "drivers/memstick/core/ms_block.c"
+      ]
+    },
+    "CVE-2026-146339": {
+      "commit": "b2500658fed1be1b79bee3a819164e5f05ae3e26",
+      "paths": [
+        "drivers/memstick/core/mspro_block.c"
+      ]
+    },
+    "CVE-2026-146340": {
+      "commit": "e9003c64510d41ffd1cd4ae1bae11648571587c1",
+      "paths": [
+        "drivers/memstick/core/mspro_block.c"
+      ]
+    },
+    "CVE-2026-146366": {
+      "commit": "40e0fcedf9c39c3a4a0100323c101506b4206394",
+      "paths": [
+        "include/linux/mm_inline.h",
+        "include/linux/mm_types.h",
+        "kernel/fork.c",
+        "mm/rmap.c"
+      ]
+    },
+    "CVE-2026-146370": {
+      "commit": "ca35739fb53ea494c12e82a5fada934b4cec1fc8",
+      "paths": [
+        "drivers/net/ethernet/freescale/fec_main.c"
+      ]
+    },
+    "CVE-2026-146371": {
+      "commit": "62a62abea3150f4ada4bda942e5b520a3c54dad1",
+      "paths": [
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c"
+      ]
+    },
+    "CVE-2026-146372": {
+      "commit": "5a3d7fad06b5ea74280f6b14ad837f45d1f19d0f",
+      "paths": [
+        "drivers/net/ethernet/freescale/dpaa2/dpaa2-xsk.c"
+      ]
+    },
+    "CVE-2026-146373": {
+      "commit": "7a4b2f431908edcaad6a2f21afd1c8d4b1dc70d1",
+      "paths": [
+        "net/ipv4/ip_output.c",
+        "net/ipv6/ip6_output.c"
+      ]
+    },
+    "CVE-2026-146376": {
+      "commit": "9015a3b827aebccbc8d410acecec29915b780b54",
+      "paths": [
+        "net/rds/tcp.h",
+        "net/rds/tcp_recv.c"
+      ]
+    },
+    "CVE-2026-146390": {
+      "commit": "e9d9699e23504269824e7dbb9272576ced3d3b64",
+      "paths": [
+        "net/ipv4/inet_hashtables.c"
+      ]
+    },
+    "CVE-2026-146394": {
+      "commit": "6b4e5919526f89f85b2ab6541a824ad6aacf1df6",
+      "paths": [
+        "net/mac802154/rx.c"
+      ]
+    },
+    "CVE-2026-156717": {
+      "commit": "092207b6f1b6da952d9fd71aa92a5215e20bc6c9",
+      "paths": [
+        "net/6lowpan/6lowpan_i.h",
+        "net/6lowpan/core.c"
+      ]
+    },
+    "CVE-2026-156739": {
+      "commit": "3146702513069d070a8374e20ee0da3a256da2d0",
+      "paths": [
+        "drivers/usb/gadget/function/f_ncm.c"
+      ]
+    },
+    "CVE-2026-156755": {
+      "commit": "d16f1dbf64a44271f6d247148fd602299edb09c2",
+      "paths": [
+        "drivers/usb/gadget/function/u_audio.c"
+      ]
+    },
+    "CVE-2026-157363": {
+      "commit": "9f2f8677e35a3542cb35270fefffc4742a65f056",
+      "paths": [
+        "drivers/gpu/drm/xe/xe_vm.c"
+      ]
+    },
+    "CVE-2026-157367": {
+      "commit": "91b0c2dc7d3b958e954ce0cc6479545c91290670",
+      "paths": [
+        "drivers/gpu/drm/nouveau/nouveau_fence.c"
+      ]
+    },
+    "CVE-2026-157387": {
+      "commit": "affd5345aa4fbda5cc51c5be64958a0dafe851c4",
+      "paths": [
+        "drivers/gpu/drm/amd/amdkfd/kfd_migrate.c"
+      ]
+    },
+    "CVE-2026-157400": {
+      "commit": "1c986bc5918cbbb438eb57211c9d0b3de2878cd0",
+      "paths": [
+        "drivers/gpu/drm/v3d/v3d_drv.h",
+        "drivers/gpu/drm/v3d/v3d_sched.c",
+        "drivers/gpu/drm/v3d/v3d_submit.c"
+      ]
+    },
+    "CVE-2026-157425": {
+      "commit": "1b495c4bf5e65c1707a1b789b382599e91f3ba33",
+      "paths": [
+        "drivers/target/iscsi/iscsi_target_nego.c"
+      ]
+    },
+    "CVE-2026-157440": {
+      "commit": "d1be830de8cbce6122f32ac968ae20591a35043b",
+      "paths": [
+        "net/sctp/outqueue.c"
+      ]
+    },
+    "CVE-2026-157441": {
+      "commit": "0778833b9602b2f1b331e2a2d69243847aea95d0",
+      "paths": [
+        "drivers/net/ethernet/pensando/ionic/ionic_dev.h",
+        "drivers/net/ethernet/pensando/ionic/ionic_ethtool.c",
+        "drivers/net/ethernet/pensando/ionic/ionic_lif.c"
+      ]
+    },
+    "CVE-2026-157451": {
+      "commit": "0d5c191586820816616028040f7facb21c2ecef9",
+      "paths": [
+        "sound/pci/ctxfi/cttimer.c"
+      ]
+    },
+    "CVE-2026-157452": {
+      "commit": "ffe0f6f3e264b2b1893b02b6568d1192833b651d",
+      "paths": [
+        "sound/core/seq/seq_clientmgr.c",
+        "sound/core/seq/seq_queue.c",
+        "sound/core/seq/seq_queue.h"
+      ]
+    },
+    "CVE-2026-157453": {
+      "commit": "66adf342798fd3048eb89fabb141032c6fca2e66",
+      "paths": [
+        "sound/core/oss/pcm_oss.c",
+        "sound/core/pcm_native.c"
+      ]
+    },
+    "CVE-2026-157454": {
+      "commit": "d568a121a63aa81b0f1aeecde1c0c09a97261278",
+      "paths": [
+        "sound/core/pcm_memory.c"
+      ]
+    },
+    "CVE-2026-157455": {
+      "commit": "3fc55e92b5ab921591f128f3dbac141de888dca7",
+      "paths": [
+        "sound/core/pcm_native.c"
+      ]
+    },
+    "CVE-2026-157469": {
+      "commit": "a5b9826329a6c87b12eab6f5b1ac342f3f85240f",
+      "paths": [
+        "net/ipv4/udp.c",
+        "net/ipv6/udp.c"
+      ]
+    },
+    "CVE-2026-157480": {
+      "commit": "b704f052aa943903be7140fa8bd805b1de9d5afb",
+      "paths": [
+        "kernel/sched/core.c"
+      ]
+    },
+    "CVE-2026-157490": {
+      "commit": "2c1c8c412bb801c12cd6931ff626e64c45ec9c15",
+      "paths": [
+        "fs/ext4/fast_commit.c"
+      ]
+    },
+    "CVE-2026-157494": {
+      "commit": "3b9f870a75492c1704448cd27ec13781948033ed",
+      "paths": [
+        "fs/ext4/inline.c"
+      ]
+    },
+    "CVE-2026-157495": {
+      "commit": "2cfcd9fa8734c1c526de8a17bda00db0a454e276",
+      "paths": [
+        "fs/ext4/super.c"
+      ]
+    },
+    "CVE-2026-157501": {
+      "commit": "79c818505d4a7bee51fb9a5c935e2fc9889c01c5",
+      "paths": [
+        "fs/ext4/indirect.c"
+      ]
+    },
+    "CVE-2026-157503": {
+      "commit": "356c926061758e4a578f3d42069eca65f13d1e80",
+      "paths": [
+        "fs/ext4/xattr.c"
+      ]
+    },
+    "CVE-2026-157508": {
+      "commit": "44d3b834bef881c7ee9d5454661d54e6a562c53e",
+      "paths": [
+        "fs/ext4/extents.c"
+      ]
+    },
+    "CVE-2026-157513": {
+      "commit": "58b186b5bbd295b0a3001ef4d40af1ea84501e5c",
+      "paths": [
+        "fs/ext4/inode.c"
+      ]
+    },
+    "CVE-2026-157517": {
+      "commit": "d095321349222961813333277881b3c74f10b17b",
+      "paths": [
+        "kernel/events/core.c"
+      ]
+    },
+    "CVE-2026-157527": {
+      "commit": "8ddd3a1c207f2f777f01d02110e556a187da73c6",
+      "paths": [
+        "drivers/net/amt.c",
+        "include/net/amt.h"
+      ]
+    },
+    "CVE-2026-157529": {
+      "commit": "5931fd2440de6ade0b0017d718635c6dceb0d95a",
+      "paths": [
+        "drivers/net/amt.c",
+        "include/net/amt.h"
+      ]
+    },
+    "CVE-2026-157530": {
+      "commit": "cd057fd9c742cd37a210452c8ffff1777a3fd205",
+      "paths": [
+        "drivers/net/amt.c"
+      ]
+    },
+    "CVE-2026-157541": {
+      "commit": "686b5f47f8cc6ec8ad092dd10d944a75d731ea5b",
+      "paths": [
+        "drivers/net/ethernet/stmicro/stmmac/common.h",
+        "drivers/net/ethernet/stmicro/stmmac/dwmac4_dma.h",
+        "drivers/net/ethernet/stmicro/stmmac/dwmac4_lib.c",
+        "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c"
+      ]
+    },
+    "CVE-2026-157545": {
+      "commit": "5e9b2ad9b8384cd3c417cd5e2c3bc7eee4a72791",
+      "paths": [
+        "drivers/net/ethernet/mellanox/mlx5/core/en_rep.c",
+        "drivers/net/ethernet/mellanox/mlx5/core/lib/devcom.c",
+        "drivers/net/ethernet/mellanox/mlx5/core/lib/devcom.h"
+      ]
+    },
+    "CVE-2026-157551": {
+      "commit": "533ec433efdc11196f438da90d683053a57257ff",
+      "paths": [
+        "net/sctp/sm_statefuns.c"
+      ]
+    },
+    "CVE-2026-157561": {
+      "commit": "7439e0fed91f55e4b48b9e725ad60575cb881d09",
+      "paths": [
+        "net/netfilter/ipvs/ip_vs_core.c",
+        "net/netfilter/ipvs/ip_vs_proto_sctp.c",
+        "net/netfilter/ipvs/ip_vs_proto_tcp.c",
+        "net/netfilter/ipvs/ip_vs_proto_udp.c"
+      ]
+    },
+    "CVE-2026-157562": {
+      "commit": "4722bac72de6f220e3e89fad04588ce606d49e6e",
+      "paths": [
+        "net/core/filter.c"
+      ]
+    },
+    "CVE-2026-157566": {
+      "commit": "f6562cd116a013a5a9b549e51d79ba658f9f8981",
+      "paths": [
+        "net/core/filter.c"
+      ]
+    },
+    "CVE-2026-157574": {
+      "commit": "d9a1bd14caf5d235499319f7aee9e641c12d90a9",
+      "paths": [
+        "net/bluetooth/hci_conn.c"
+      ]
+    },
+    "CVE-2026-157576": {
+      "commit": "9378306c5d3db7e733d60a8b85a22b2b143ecffd",
+      "paths": [
+        "lib/xarray.c"
+      ]
+    },
+    "CVE-2026-157585": {
+      "commit": "e4c2fe0b9a6206420cc71e1ba4675238b43cb18f",
+      "paths": [
+        "net/core/skmsg.c"
+      ]
+    },
+    "CVE-2026-157594": {
+      "commit": "b889ea1f6dbeab953a3b1e752cc1d4fda2c46927",
+      "paths": [
+        "net/core/skmsg.c"
+      ]
+    },
+    "CVE-2026-157596": {
+      "commit": "ab5389ccf8bcd312a620f974ef94c174067ac1c8",
+      "paths": [
+        "drivers/infiniband/hw/irdma/verbs.c"
+      ]
+    },
+    "CVE-2026-157597": {
+      "commit": "6b5c8236e3008f7795ce558a9235c38f829a94a4",
+      "paths": [
+        "drivers/infiniband/hw/irdma/verbs.c"
+      ]
+    },
+    "CVE-2026-157598": {
+      "commit": "a7ff66ebcb81abf65967513cc51788e5bdb32a92",
+      "paths": [
+        "drivers/infiniband/hw/mlx4/mr.c"
+      ]
+    },
+    "CVE-2026-157599": {
+      "commit": "cefc2270e42baed46d64d7d79fa23172bbad9533",
+      "paths": [
+        "drivers/infiniband/hw/irdma/hw.c",
+        "drivers/infiniband/hw/irdma/utils.c"
+      ]
+    },
+    "CVE-2026-157600": {
+      "commit": "d706625c62b45135ffd6f40b669081c4896dde6f",
+      "paths": [
+        "drivers/infiniband/hw/irdma/ctrl.c",
+        "drivers/infiniband/hw/irdma/defs.h",
+        "drivers/infiniband/hw/irdma/verbs.c"
+      ]
+    },
+    "CVE-2026-157603": {
+      "commit": "f7da2c5c60017d2c2bf3453d5aed68a3551e9e99",
+      "paths": [
+        "drivers/infiniband/hw/bnxt_re/ib_verbs.c"
+      ]
+    },
+    "CVE-2026-157606": {
+      "commit": "0246639e79a4132b68cb41ba28e41333d7c742d0",
+      "paths": [
+        "drivers/infiniband/hw/mthca/mthca_memfree.c"
+      ]
+    },
+    "CVE-2026-157638": {
+      "commit": "f3d14cc756d52b777940c60773c776e47d023154",
+      "paths": [
+        "include/net/ip.h"
+      ]
+    },
+    "CVE-2026-157639": {
+      "commit": "4cb319e4c63cc393532eb33d4560b700e2fb7f14",
+      "paths": [
+        "drivers/net/ethernet/intel/ice/ice_lag.c"
+      ]
+    },
+    "CVE-2026-157643": {
+      "commit": "60c6d3f41fd2dc22e1782f2a1ba9cf1cd498cb1b",
+      "paths": [
+        "net/netfilter/nfnetlink_queue.c"
+      ]
+    },
+    "CVE-2026-157651": {
+      "commit": "ba743a69106a8bfdefe5b2c51887f3e51bfa8896",
+      "paths": [
+        "Documentation/networking/device_drivers/ethernet/mellanox/mlx5/counters.rst",
+        "drivers/net/ethernet/mellanox/mlx5/core/en_txrx.c"
+      ]
+    },
+    "CVE-2026-157659": {
+      "commit": "6902a2bb708c4075d3de6ec18ab6a5864c4c1aa2",
+      "paths": [
+        "drivers/net/ethernet/mellanox/mlx5/core/rdma.c"
+      ]
+    },
+    "CVE-2026-157664": {
+      "commit": "817b41f5ebafc2ff4d6f72f2081c683bf926cf9b",
+      "paths": [
+        "net/ipv4/tcp_ipv4.c",
+        "net/ipv6/tcp_ipv6.c"
+      ]
+    },
+    "CVE-2026-157671": {
+      "commit": "c9852b827150972037028e893266d4de1058474d",
+      "paths": [
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/ipsec.c",
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/ipsec.h",
+        "drivers/net/ethernet/mellanox/mlx5/core/en_accel/ipsec_offload.c"
+      ]
+    },
+    "CVE-2026-157678": {
+      "commit": "7d692f99a9e918867c6d8b273608ef426fd715c2",
+      "paths": [
+        "drivers/usb/host/xhci.c"
+      ]
+    },
+    "CVE-2026-157680": {
+      "commit": "35c42b20ac87165c054c582380aa0ff0de8aeb4a",
+      "paths": [
+        "net/mac80211/cfg.c"
+      ]
+    },
+    "CVE-2026-99369": {
+      "commit": "bbfa823f624d41e85ebca929ac77dc2182cadfed",
+      "paths": [
+        "fs/nfsd/nfs4state.c",
+        "fs/nfsd/state.h"
+      ]
+    },
+    "CVE-2026-99380": {
+      "commit": "83d0d5e0ca22233c75daf139ec0063b9d2ff1ac7",
+      "paths": [
+        "fs/smb/client/cifssmb.c"
+      ]
+    },
+    "CVE-2026-99383": {
+      "commit": "78f73985846465a25a7bd1d89904053661f3ca92",
+      "paths": [
+        "fs/smb/client/cifsproto.h",
+        "fs/smb/client/connect.c",
+        "fs/smb/client/smb2ops.c"
+      ]
+    },
+    "CVE-2026-99522": {
+      "commit": "8a8088b899e4cdfe558428cd6113d45df81625be",
+      "paths": [
+        "drivers/infiniband/hw/irdma/icrdma_if.c"
+      ]
+    },
+    "CVE-2026-99586": {
+      "commit": "84c6089a365ff5547f9ea30cb407dc5fe3124fd3",
+      "paths": [
+        "Documentation/arch/arm64/silicon-errata.rst",
+        "drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3-sva.c",
+        "drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.c",
+        "drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.h"
+      ]
+    },
+    "CVE-2026-99792": {
+      "commit": "2ff3730998b015b5b0a3f28330bee16c648dd114",
+      "paths": [
+        "fs/smb/server/mgmt/tree_connect.c",
+        "fs/smb/server/mgmt/tree_connect.h",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/vfs_cache.c"
+      ]
+    },
+    "CVE-2026-99860": {
+      "commit": "6fb4e32f2ce3234ae0c416872e911706a3484430",
+      "paths": [
+        "include/net/inet_frag.h",
+        "include/net/xfrm.h",
+        "net/ipv4/inet_fragment.c",
+        "net/ipv4/ip_fragment.c",
+        "net/ipv6/reassembly.c"
+      ]
     }
   },
   "package_refresh": {
-    "previous_version": "6.8.0-149.149",
-    "previous_deb_sha256": "e4b7b9c5023ba727908868661e1113d28ed9b68e47aed00e314723dad4b2b31d",
-    "reviewed_deb_sha256": "badd744a9dc7e43c53975ac08d88e23dd13223f2334637c25fd9b9e9bb5d236d",
-    "source": "https://snapshot.ubuntu.com/ubuntu/20261119T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-151.151_amd64.deb",
+    "previous_version": "6.8.0-151.151",
+    "previous_deb_sha256": "badd744a9dc7e43c53975ac08d88e23dd13223f2334637c25fd9b9e9bb5d236d",
+    "reviewed_deb_sha256": "6d0ad16587ae547de7a777b27e41ad0f90e981c36e6cf9b5b99da8714d032834",
+    "source": "https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-163.163_amd64.deb",
     "changed_payload": [
-      "/usr/include/linux/nexthop.h",
+      "/usr/include/linux/bpf.h",
+      "/usr/include/linux/firewire-cdev.h",
+      "/usr/include/linux/iommufd.h",
       "/usr/include/linux/pci_regs.h",
+      "/usr/include/x86_64-linux-gnu/asm/kvm_para.h",
       "/usr/share/doc/linux-libc-dev/changelog.Debian.gz"
     ],
-    "exported_header_review": "Both architectures retain the same installed paths. The next-hop header names the high byte of a weight and adds an inline accessor. The PCI header adds RRS names with compatibility aliases for the existing constants. The reviewed netfilter export is byte-identical to the previous package.",
-    "new_findings_review": "The CPU amd64, CPU arm64 and CUDA amd64 qualification scans each reported 227 findings for this exact package, all in the existing upstream fix set. Both official package archives matched all corresponding image path and complete payload hashes. The review keeps the existing vulnerability set and expiry."
+    "exported_header_review": "Both architectures retain the same installed paths. The BPF header adds a ref_ctr_offset field to the uprobe link information, and the PCI header names six more uncorrectable error bits. The FireWire and IOMMUFD headers change comments only. The AMD64-only KVM header drops a field that the kernel now tracks internally. The reviewed netfilter export is byte-identical to the previous package.",
+    "new_findings_review": "The CPU amd64, CPU arm64 and CUDA amd64 qualification scans of commit 5982e75 each reported the same 401 findings, all for this exact package. 64 were already in the upstream fix set. For the other 337, all 1,848 cited mainline and stable commits were read: none changes an installed path, an exported header or a syscall table. Both official package archives matched all corresponding image path and complete payload hashes."
   },
   "review_refresh": {
-    "date": "2026-11-02",
-    "additional_cves": 315,
+    "date": "2026-12-31",
+    "additional_cves": 337,
     "source": "Linux CNA records and their linked upstream fix commits",
     "scope": "Every additional fix changes only kernel implementation or internal build/header paths absent from the exact installed package. No additional fix changes an exported userspace header.",
-    "package_payload_unchanged": true,
-    "review_expiry_unchanged": true
+    "package_payload_unchanged": false,
+    "review_expiry_unchanged": false
   },
   "architecture_reviews": {
     "arm64": {
-      "reviewed_at": "2026-11-19T18:29:42Z",
-      "review_by": "2026-11-22",
-      "upstream_fixes_sha256": "1a25302bda5648d2aa308da8d8d77239f7365bbc4411ce77cac3fdd07ddcacd1",
+      "reviewed_at": "2026-12-31T23:49:34Z",
+      "review_by": "2027-01-30",
+      "upstream_fixes_sha256": "5d5b3b005aa33634a399154d4765054563fc0af646ad5fe71748c5eb87f3f1f7",
       "package": {
         "name": "linux-libc-dev",
-        "version": "6.8.0-151.151",
-        "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-151.151?arch=arm64&distro=ubuntu-24.04",
+        "version": "6.8.0-163.163",
+        "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-163.163?arch=arm64&distro=ubuntu-24.04",
         "installed_files": 962,
         "headers": 960,
         "installed_paths_sha256": "eacd02d419ea6c65f39351fcf58f05601a22ca43d6810488d297dee73d01c07b",
-        "installed_payload_sha256": "b6fbae7dc620341b75b373099ee41fd79b9b0b004fea5ec4e6567e5c938c47da"
+        "installed_payload_sha256": "5ea5b54a663508fd9ae2e1c241abc992e9cb642ab9c0b23ec4163abe4942cc99"
       },
       "impact": "The reviewed CVEs affect Linux kernel implementation code. This exact ARM64 Ubuntu package contains 960 exported userspace development headers and two documentation files, with no executable files, kernel implementation or modules. All 925 paths shared with the independently reviewed AMD64 package have identical bytes. The 37 ARM64-only files are exported asm headers; none of the reviewed fixes changes these ARM UAPI files. The three ARM64-specific fixes change KVM/VGIC or BPF JIT implementation .c files absent from the package. The only reviewed common UAPI change is the already reviewed __KERNEL__-guarded netfilter definition; its exported header is byte-identical across both architectures and contains no NF_CT_EXPECT_DEAD. Each actual ARM image must independently reproduce this exact path and complete content hash. This assessment covers only this image package and makes no assertion about the host kernel.",
       "references": [
-        "https://ports.ubuntu.com/ubuntu-ports/pool/main/l/linux/linux-libc-dev_6.8.0-151.151_arm64.deb",
-        "https://ports.ubuntu.com/ubuntu-ports/pool/main/l/linux/linux-libc-dev_6.8.0-149.149_arm64.deb",
+        "https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-163.163_arm64.deb",
+        "https://snapshot.ubuntu.com/ubuntu/20261119T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-151.151_arm64.deb",
+        "https://snapshot.ubuntu.com/ubuntu/20261119T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-149.149_arm64.deb",
         "https://snapshot.ubuntu.com/ubuntu/20261102T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-147.147_arm64.deb",
         "https://packages.ubuntu.com/noble/arm64/linux-libc-dev/filelist"
       ],
-      "package_archive_sha256": "e9fe154b8357bfdba61fe4f95690be4aaccdc8fe14e08571dc396633185a170f",
+      "package_archive_sha256": "f9fcfa6fb2aad3197ddd741f58e0103abd2927433633e8016ad1548f0a1e6242",
       "comparison": {
         "shared_files": 925,
         "shared_files_changed": 0,

@@ -21,7 +21,7 @@ manually deleting a copied lockfile does not establish that an upgrade works.
 | Pyannote | Standard speaker diarization | pyannote.audio 4.0.7 |
 | SUPlime | Optional research diarization | SUPlime 0.2, pyannote.audio 4.0.7 |
 | DiariZen | Optional research diarization | Bundled DiariZen and its custom pyannote.audio |
-| Model downloads | File prefetch only, no inference | Hugging Face Hub 1.31, filelock 4.2.7, tqdm 4.70.1; no Torch |
+| Model downloads | File prefetch only, no inference | Hugging Face Hub 1.31, filelock 4.3.0, tqdm 4.70.1; no Torch |
 
 All seven inference environments pin PyTorch 2.14.0, TorchAudio 2.11.0, TorchCodec 0.16.0
 and Hugging Face Hub 1.31.0. TorchAudio 2.11 uses PyTorch's stable ABI and supports
@@ -77,9 +77,21 @@ executables. This does not establish the security of the host's kernel.
 
 `scripts/container-header-review.json` records the exact Ubuntu package PURL,
 version, architecture, path manifest and individually reviewed CVE fix commits.
-The current package is `6.8.0-151.151`. The November 15 review compared the
-official AMD64 and ARM64 packages with the previously reviewed versions and
-matched their complete file hashes to the CI images. The twelve changed
+The current package is `6.8.0-163.163`.
+
+The December 31 review compared the official AMD64 and ARM64 packages with the
+previously reviewed `6.8.0-151.151` and matched their file paths and complete
+payload hashes to all three built images. The installed paths are unchanged.
+Five headers and the package changelog changed: the BPF header adds a field, the
+PCI header names more error bits, the AMD64 KVM header drops a field, and two
+headers change comments only. All three scans reported the same 401 findings,
+337 of them new. None of the 1,848 mainline and stable commits cited for the new
+findings changes an installed path, an exported header or a syscall table.
+[Ubuntu security notice USN-9900-1](https://ubuntu.com/security/notices/USN-9900-1).
+
+The November 15 review compared the official AMD64 and ARM64 packages with the
+previously reviewed versions and matched their complete file hashes to the CI
+images. The twelve changed
 headers contain userspace API declarations, include order changes and comments.
 The November 19 review matched the same package payload in all three CI images.
 It checked 264 stable kernel commits cited for 45 additional findings against
@@ -105,7 +117,7 @@ the ARM review until it is rechecked. `prepare_container_vex.py` then produces v
 [OpenVEX](https://trivy.dev/docs/latest/supply-chain/vex/file/) statements with
 `vulnerable_code_not_present`. The original scan, actual file inspection,
 generated VEX and final scan are retained together. The review expires on
-2026-11-22. Changed package identity or payload, expired reviews, and missing
+2027-01-30. Changed package identity or payload, expired reviews, and missing
 evidence fail qualification. New CVEs and findings on any other package retain
 the HIGH/CRITICAL gate, including findings without an available fix. The image
 gate runs before signed qualification and alias promotion.
@@ -218,11 +230,26 @@ dependencies. It runs one qualification worker per host and retains only numeric
 output evidence. Listing a supported path does not mean it has passed on the
 current release.
 
-The expired NLTK and Lightning exceptions have been removed. Installed dependency
-audits run against the actual materialized Jotist callers and currently have no
-advisory exceptions. The NLTK 3.10.4 update includes model-path guards, including
-the Weka model path missed by the earlier release; the application continues to
-use fixed Punkt resources for alignment.
+The expired NLTK and Lightning exceptions have been removed. The NLTK 3.10.4
+update includes model-path guards, including the Weka model path missed by the
+earlier release; the application continues to use fixed Punkt resources for
+alignment.
+
+Installed dependency audits run against the actual materialized Jotist callers.
+Two exceptions are active until 2027-01-30, both for code that Jotist never runs:
+
+- `transformers serve`, the web server included in Transformers
+  ([GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)).
+  Remove this exception by qualifying Transformers 5.25.0 or newer with the
+  actual model checkpoints.
+- Pillow's ImageMath module
+  ([GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). No
+  fixed release exists yet. Remove this exception when one does.
+
+Neither exception is bound to caller files, because no caller uses the affected
+code. Instead, a test fails when Jotist's own code, scripts or images start to use
+it. The test does not look into installed libraries or into model code that is
+loaded from Hugging Face, so check those again when an exception is renewed.
 
 Direct security-sensitive dependencies are pinned. Other transitive requirements
 still resolve through uv at installation; the saved validation graphs describe

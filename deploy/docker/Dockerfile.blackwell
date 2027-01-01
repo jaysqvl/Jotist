@@ -25,7 +25,7 @@ RUN cd frontend \
 ########################
 # Go build stage
 ########################
-FROM golang:1.26.11-bookworm AS go-builder
+FROM golang:1.26.12-bookworm AS go-builder
 WORKDIR /src
 ARG VERSION=dev
 ARG COMMIT=none
@@ -96,6 +96,7 @@ RUN apt-get update \
   && echo '/usr/local/cuda-12.9/targets/x86_64-linux/lib' > /etc/ld.so.conf.d/jotist-cublas12.conf \
   && ldconfig \
   && python3 -c "import ctypes; [ctypes.CDLL(name) for name in ('libcublasLt.so.12', 'libcublas.so.12', 'libcublasLt.so.13', 'libcublas.so.13')]" \
+  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' linux-libc-dev)" ge 6.8.0-163.163 \
   && rm -rf /var/lib/apt/lists/*
 
 # Install uv (fast Python package manager) directly to system PATH

@@ -23,7 +23,7 @@ RUN cd frontend \
 ########################
 # Go build stage
 ########################
-FROM golang:1.26.11-bookworm AS go-builder
+FROM golang:1.26.12-bookworm AS go-builder
 WORKDIR /src
 ARG VERSION=dev
 ARG COMMIT=none
@@ -85,6 +85,7 @@ RUN apt-get update \
   curl ca-certificates ffmpeg git gosu unzip \
   build-essential gcc g++ make cmake python3-dev \
   python3 python3-venv python3-pip \
+  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' linux-libc-dev)" ge 6.8.0-163.163 \
   && rm -rf /var/lib/apt/lists/*
 
 # Install uv (fast Python package manager) directly to system PATH
