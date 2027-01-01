@@ -291,3 +291,57 @@ func TestCommittedCompletionWinsOverCancellationDuringCleanup(t *testing.T) {
 	require.NoError(t, db.Table("publication_regressions").Count(&regressions).Error)
 	require.Zero(t, regressions, "completion must not be transiently overwritten as failed before successor promotion")
 }
+
+func TestServerStopLeavesRecoverableRunForNextStart(t *testing.T) {
+	t.Run("while it runs", func(t *testing.T) { testServerStopLeavesRecoverableRun(t, false) })
+	t.Run("before it is registered", func(t *testing.T) { testServerStopLeavesRecoverableRun(t, true) })
+}
+
+func testServerStopLeavesRecoverableRun(t *testing.T, stopBeforeRegistration bool) {
+	p := &recoveryTestProcessor{}
+	tq, jobs, runs, _, jobID, _ := newSequentialQueueTest(t, models.StatusCompleted, func(repository.JobRepository) JobProcessor { return p })
+	started, serverStopping := make(chan string, 1), make(chan bool, 1)
+	p.process = func(ctx context.Context, id string) error {
+		e := &models.TranscriptionJobExecution{TranscriptionJobID: id, Status: models.StatusProcessing, RecoveryVersion: 1, RecoveryState: "running", StartedAt: time.Now()}
+		if err := jobs.CreateExecution(ctx, e); err != nil {
+			return err
+		}
+		if stopBeforeRegistration {
+			started <- e.ID
+			<-ctx.Done()
+		}
+		if err := executioncontext.RegisterExecution(ctx, id, e.ID); err != nil {
+			return err
+		}
+		if !stopBeforeRegistration {
+			started <- e.ID
+			<-ctx.Done()
+		}
+		serverStopping <- executioncontext.ServerStopping(ctx)
+		return ctx.Err()
+	}
+	require.NoError(t, tq.Start())
+	items, err := tq.AddSequentialRuns(context.Background(), jobID, []models.TranscriptionQueueItem{
+		{Parameters: models.WhisperXParams{Model: "active"}}, {Parameters: models.WhisperXParams{Model: "successor"}},
+	})
+	require.NoError(t, err)
+	executionID := <-started
+	tq.Stop()
+	select {
+	case stopping := <-serverStopping:
+		require.True(t, stopping)
+	default:
+		t.Fatal("the stopping server did not register the run")
+	}
+
+	active, err := runs.FindByID(context.Background(), jobID, items[0].ID)
+	require.NoError(t, err)
+	require.Equal(t, models.QueueStatusProcessing, active.Status)
+	require.Equal(t, &executionID, active.ExecutionID)
+	successor, err := runs.FindByID(context.Background(), jobID, items[1].ID)
+	require.NoError(t, err)
+	require.Equal(t, models.QueueStatusQueued, successor.Status, "a waiting run must not overtake the interrupted one")
+	job, err := jobs.FindByID(context.Background(), jobID)
+	require.NoError(t, err)
+	require.Equal(t, models.StatusProcessing, job.Status)
+}

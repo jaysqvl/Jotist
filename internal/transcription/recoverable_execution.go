@@ -224,7 +224,11 @@ func (u *UnifiedTranscriptionService) processRecoverableJob(ctx context.Context,
 		_ = u.recovery.InterruptExecutionStages(cleanup, current.ID, current.OwnerGeneration)
 	}
 	if errors.Is(err, context.Canceled) {
-		_ = u.lifecycle.Cancel(cleanup, jobID, current.ID, "Cancelled by user")
+		// A cancelled run can never resume. One that a stopping server cut off
+		// stays unfinished here, and the next start marks it interrupted.
+		if !executionctx.ServerStopping(ctx) {
+			_ = u.lifecycle.Cancel(cleanup, jobID, current.ID, "Cancelled by user")
+		}
 		u.broadcastRecovery(jobID)
 		return err
 	}

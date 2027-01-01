@@ -144,7 +144,12 @@ func (b *Broadcaster) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	subscription := Subscription{JobID: jobID, Channel: messageChan}
 
 	// Register subscription
-	b.register <- subscription
+	select {
+	case b.register <- subscription:
+	case <-b.shutdown:
+		http.Error(w, "The server is stopping", http.StatusServiceUnavailable)
+		return
+	}
 
 	// Ensure cleanup on exit
 	defer func() {
@@ -185,13 +190,19 @@ func (b *Broadcaster) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// Broadcast sends an event to clients subscribed to the specific job
+// Broadcast sends an event to clients subscribed to the specific job. After
+// Shutdown nobody is listening, so the event is dropped: a run that is still
+// ending must not wait here, because the stopping server waits for that run.
 func (b *Broadcaster) Broadcast(jobID string, eventType string, payload interface{}) {
-	b.broadcast <- Message{
+	message := Message{
 		JobID: jobID,
 		Event: Event{
 			Type:    eventType,
 			Payload: payload,
 		},
+	}
+	select {
+	case b.broadcast <- message:
+	case <-b.shutdown:
 	}
 }

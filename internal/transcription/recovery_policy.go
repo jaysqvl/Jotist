@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	executionctx "github.com/jaysqvl/Jotist/internal/execution"
 	"github.com/jaysqvl/Jotist/internal/models"
 	"github.com/jaysqvl/Jotist/internal/processutil"
 	"github.com/jaysqvl/Jotist/internal/transcription/interfaces"
@@ -120,6 +121,16 @@ func acquireGPUStage(ctx context.Context, params map[string]interface{}) (func()
 		}
 		return nil, fmt.Errorf("GPU admission wait expired; resume available without changing model settings")
 	}
+}
+
+// cancelledStageOutcome is what to save for a stage whose run was cut short. A
+// cancelled stage can never be claimed again, so a stage that a stopping server
+// interrupted is saved as interrupted and a resume can repeat it.
+func cancelledStageOutcome(ctx context.Context) (state, code string) {
+	if executionctx.ServerStopping(ctx) {
+		return models.RecoveryInterrupted, "worker_interrupted"
+	}
+	return models.RecoveryCancelled, "cancelled"
 }
 
 // Only structured evidence from this invocation permits adaptive retry. Legacy

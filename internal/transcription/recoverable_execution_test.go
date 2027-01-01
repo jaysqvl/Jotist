@@ -15,6 +15,7 @@ import (
 
 	executionctx "github.com/jaysqvl/Jotist/internal/execution"
 	"github.com/jaysqvl/Jotist/internal/models"
+	"github.com/jaysqvl/Jotist/internal/queue"
 	"github.com/jaysqvl/Jotist/internal/repository"
 	"github.com/jaysqvl/Jotist/internal/transcription/interfaces"
 	"github.com/jaysqvl/Jotist/internal/transcription/registry"
@@ -67,6 +68,7 @@ type recoveryServiceDiarizer struct {
 	mu       sync.Mutex
 	calls    int
 	failures int
+	cutOff   func(context.Context) // ends the run while this stage is active
 }
 
 func (a *recoveryServiceDiarizer) GetMinSpeakers() int { return 1 }
@@ -78,6 +80,10 @@ func (a *recoveryServiceDiarizer) Diarize(ctx context.Context, _ interfaces.Audi
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.calls++
+	if a.cutOff != nil {
+		a.cutOff(ctx)
+		return nil, ctx.Err()
+	}
 	if a.failures > 0 {
 		a.failures--
 		return nil, errors.New("fixture speaker failure")
@@ -284,6 +290,43 @@ func TestRecoverableExecutionRetainsPublicationAndResumesExactRun(t *testing.T) 
 	require.Equal(t, "C++\nfoo.bar", f.asr.parameters[audio][0]["context_terms"])
 }
 
+func TestServerStopKeepsRunResumableButUserCancellationIsFinal(t *testing.T) {
+	cutOffDuringDiarization := func(t *testing.T, cause error) (*recoveryServiceFixture, models.TranscriptionJobExecution) {
+		f := newRecoveryServiceFixture(t, false)
+		ctx, cancel := context.WithCancelCause(f.binding(""))
+		f.diarizer.failures = 0
+		f.diarizer.cutOff = func(context.Context) { cancel(cause) }
+		require.ErrorIs(t, f.service.ProcessJob(ctx, f.recording), context.Canceled)
+		f.diarizer.cutOff = nil
+		return f, f.currentExecution(t)
+	}
+
+	t.Run("server stop", func(t *testing.T) {
+		f, left := cutOffDuringDiarization(t, executionctx.ErrServerStopping)
+		require.Nil(t, left.CancelledAt)
+		require.Equal(t, models.RecoveryInterrupted, f.stage(t, left.ID, "diarization").State)
+
+		// The next start runs this before it accepts any work.
+		protected, err := f.service.RecoverExecutions(context.Background())
+		require.NoError(t, err)
+		require.Equal(t, []string{f.recording}, protected)
+		interrupted := f.currentExecution(t)
+		require.Equal(t, models.RecoveryInterrupted, interrupted.RecoveryState)
+
+		require.NoError(t, f.service.ProcessJob(f.admitResume(t, interrupted), f.recording))
+		require.Equal(t, models.StatusCompleted, f.currentExecution(t).Status)
+		require.Equal(t, 1, f.asr.callCount(f.job(t).AudioPath), "finished recognition must not run again")
+		require.Equal(t, 2, f.diarizer.calls)
+	})
+
+	t.Run("user cancellation", func(t *testing.T) {
+		f, cancelled := cutOffDuringDiarization(t, nil)
+		require.NotNil(t, cancelled.CancelledAt)
+		require.Equal(t, "Cancelled by user", *cancelled.ErrorMessage)
+		require.Equal(t, models.RecoveryCancelled, f.stage(t, cancelled.ID, "diarization").State)
+	})
+}
+
 func TestRecoverableExecutionMultitrackResumePreservesIndividualOutputsAndSpeakers(t *testing.T) {
 	f := newRecoveryServiceFixture(t, true)
 	firstPath, secondPath := recoveryServiceWAV(t, "alice.wav"), recoveryServiceWAV(t, "bob.wav")
@@ -457,4 +500,58 @@ func TestRecoverableExecutionExpiredPendingResumeDoesNotBlockFreshRun(t *testing
 	require.NotEqual(t, failed.ID, fresh.ID)
 	require.Equal(t, models.RecoveryRunning, fresh.RecoveryState)
 	require.Equal(t, &f.oldText, f.job(t).Transcript)
+}
+
+// The real queue and the real service go through two stops of the server: one in
+// the middle of a stage, and one just as the run is being resumed.
+func TestRunSurvivesServerStopsWithRealQueue(t *testing.T) {
+	f := newRecoveryServiceFixture(t, false)
+	ctx := context.Background()
+	f.diarizer.failures = 0
+	require.NoError(t, f.db.Model(&models.TranscriptionJob{}).Where("id = ?", f.recording).Update("status", models.StatusPending).Error)
+	require.NoError(t, f.db.Model(&models.TranscriptionQueueItem{}).Where("id = ?", f.queueID).Update("status", models.QueueStatusPending).Error)
+	followUp := models.TranscriptionQueueItem{TranscriptionJobID: f.recording, Status: models.QueueStatusQueued, Position: 1, Parameters: f.job(t).Parameters}
+	require.NoError(t, f.db.Create(&followUp).Error)
+	startServer := func() *queue.TaskQueue {
+		q := queue.NewTaskQueue(1, &UnifiedJobProcessor{unifiedService: f.service}, repository.NewJobRepository(f.db))
+		q.SetTranscriptionQueueRepository(repository.NewTranscriptionQueueRepository(f.db))
+		require.NoError(t, q.Start())
+		return q
+	}
+
+	diarizing := make(chan struct{})
+	f.diarizer.cutOff = func(ctx context.Context) { close(diarizing); <-ctx.Done() }
+	server := startServer()
+	<-diarizing
+	server.Stop()
+	f.diarizer.cutOff = nil
+	run := *f.queueItem(t).ExecutionID
+
+	// This resume arrives as the server stops. It is saved as admitted, but no
+	// worker takes it up.
+	server = startServer()
+	server.Stop()
+	require.ErrorContains(t, server.ResumeExecution(ctx, f.recording, run), "shutting down")
+	require.Equal(t, models.QueueStatusPending, f.queueItem(t).Status)
+
+	server = startServer()
+	var saved models.TranscriptionJobExecution
+	require.NoError(t, f.db.First(&saved, "id = ?", run).Error)
+	require.Equal(t, models.RecoveryInterrupted, saved.RecoveryState)
+	require.NoError(t, server.ResumeExecution(ctx, f.recording, run))
+	require.Eventually(t, func() bool {
+		var next models.TranscriptionQueueItem
+		return f.db.First(&next, "id = ?", followUp.ID).Error == nil && next.Status == models.QueueStatusCompleted
+	}, 10*time.Second, 20*time.Millisecond, "the waiting run follows the resumed one")
+	server.Stop()
+	require.NoError(t, f.db.First(&saved, "id = ?", run).Error)
+	require.Equal(t, models.StatusCompleted, saved.Status)
+	require.Equal(t, models.QueueStatusCompleted, f.queueItem(t).Status)
+	stages, err := f.store.ListStages(ctx, run)
+	require.NoError(t, err)
+	attempts := map[string]int{}
+	for _, stage := range stages {
+		attempts[stage.NodeKey] = stage.AttemptNumber
+	}
+	require.Equal(t, map[string]int{"asr": 1, "diarization": 2}, attempts, "finished recognition must not run again")
 }
