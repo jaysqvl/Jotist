@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -139,12 +140,13 @@ func TestWindowsInstallScript(t *testing.T) {
 }
 
 func testWindowsInstallScript(t *testing.T, powershell string) {
-	release := "first release"
+	var release atomic.Value
+	release.Store("first release")
 	router := gin.New()
 	router.GET("/install.ps1", (&Handler{}).GetWindowsInstallScript)
 	router.GET("/api/v1/cli/download", func(c *gin.Context) {
 		require.Equal(t, "arch=amd64&os=windows", c.Request.URL.Query().Encode())
-		c.Data(http.StatusOK, "application/octet-stream", []byte(release))
+		c.Data(http.StatusOK, "application/octet-stream", []byte(release.Load().(string)))
 	})
 	server := httptest.NewServer(router)
 	defer server.Close()
@@ -160,14 +162,15 @@ func testWindowsInstallScript(t *testing.T, powershell string) {
 	t.Run("chosen folder", func(t *testing.T) {
 		folder := filepath.Join(t.TempDir(), "chosen folder")
 		program := filepath.Join(folder, "jotist.exe")
-		for _, release = range []string{"first release", "second release"} {
+		for _, version := range []string{"first release", "second release"} {
+			release.Store(version)
 			output, err := run(install+`"after: $ErrorActionPreference"`, "JOTIST_INSTALL_DIR="+folder)
 			require.NoError(t, err, output)
 			require.Contains(t, output, "& '"+program+"' login --server '"+server.URL+"'")
 			require.Contains(t, output, "after: Continue")
 			installed, err := os.ReadFile(program)
 			require.NoError(t, err)
-			require.Equal(t, release, string(installed))
+			require.Equal(t, version, string(installed))
 		}
 
 		page := webPageServer()
